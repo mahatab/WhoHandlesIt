@@ -48,7 +48,7 @@ runtime and no admin rights.
 | 🪪 **Real names and icons** | "Atlas Notes", not `ATLSNT64.EXE`, with the publisher and whether it's signed. |
 | 🛟 **The gentlest fix first** | **Exit** asks the app to close normally, so it can offer to save. **Restart** is offered for File Explorer and apps that support it. Force close and closing handles are there, behind **More**. |
 | ⏳ **When it's free…** | Choose *just tell me*, *move to Recycle Bin*, *rename* or *move*. It watches and does it the moment nothing is using it, then lets you know. |
-| 🧭 **The full window** | Search every handle and DLL on the system as you type, grouped by app, with a details panel that explains each one in plain words. |
+| 🧭 **The full window** | Open it from the Start menu. Search every handle and DLL on the system as you type, grouped by app, with a details panel that explains each one in plain words. |
 | 🌗 **Looks at home** | Follows Windows' light or dark mode, high contrast themes, and your screen scaling. Every prompt opens with the safe choice selected. |
 
 <table>
@@ -121,18 +121,33 @@ it silently. Setup exits with 0 on success, or a Windows error code.
 
 ---
 
+## Two ways to use it
+
+- **The pop-up.** Right-click a file or folder and choose **What's using this?**
+  A small window opens next to it. It shows only the apps using that file, with
+  buttons to free it. Most of the time, this is all you need.
+- **The full window.** Open WinHandlesPopup from the Start menu, or choose
+  **Show all handles** in the pop-up. It searches everything every app has open,
+  with full details.
+
+**What's a handle?** When an app opens a file, Windows gives it a *handle*: the
+app's hold on the file. While the app holds it, the file may be locked. **Close
+handle** takes that hold away, which frees the file without closing the app. It's
+a last resort, because the app doesn't expect it and may crash or lose work.
+
 ## Free a file or folder that is in use
 
 1. Right-click the file or folder and choose **What's using this?**. Or select it
    in File Explorer and press **Win+Shift+U** while the app is running.
-2. A small window lists the apps using it, by name and icon, with what each one
+2. The pop-up lists the apps using it, by name and icon, with what each one
    is doing ("Has it open for editing") and the safest way to free it first:
    - **Exit** asks the app to close all its windows normally, so it can offer to
      save. It never turns into a force close.
    - **Restart** (File Explorer, and apps that support it) asks Windows to close
      the app and start it again. Apps that haven't told Windows how to restart
      aren't offered this.
-   - **Close its handle** is offered first only for apps with no window. Under
+   - **Close handle** frees the file without closing the app. It's offered
+     first only for apps with no window. Under
      **More** are the other choices, including **Force close**. **Unsaved work is
      lost**, and closing a handle can make an app crash.
 3. Choose what happens **when it's free**: just tell you, move it to the
@@ -159,7 +174,8 @@ WinHandlesPopup.exe --folder <path> [--window]
 WinHandlesPopup.exe --register | --unregister
 ```
 
-`--file` and `--folder` open the small window; `--window` opens the full one.
+`--file` and `--folder` open the pop-up. Add `--window` to open the full window
+instead.
 
 - **It searches as you type**, once there are three characters, or when you press
   Enter. Esc stops a search.
@@ -237,9 +253,11 @@ and `HKEY_CURRENT_USER\Software\Classes\Directory\shell\WinHandlesPopup.FindUsag
 - **Before closing a handle**, it checks the process start time and the object's
   type and name, in case Windows has reused the PID or handle value since the
   search. A tiny gap remains between the check and the close, and unnamed objects
-  can only be checked by type. Protected handles are refused. Critical processes
-  get a stronger warning, because closing their handles can shut down Windows.
-  The small window never offers it for them.
+  can only be checked by type. Protected handles are refused.
+- **Core parts of Windows** (critical processes) are protected. If one has your
+  file open, the pop-up leaves out **Close handle**, because taking a file away
+  from Windows itself can crash or shut down your PC. The full window still
+  allows it, after a strong warning.
 - **Before ending a program**, it checks the process start time, then uses that
   same open process, so another program cannot take its place. These are blocked:
   critical processes, processes that cannot be checked, the desktop and taskbar,
@@ -323,7 +341,7 @@ that both give the same results. The differences are:
 - **Not included:** regular expressions and fuzzy search, Plug and Play device
   names (off by default in System Informer), handle colors, "Go to process", and
   anything that needs the kernel driver (such as ALPC connection and ETW names).
-- **Added:** the small window, grouping by app, plain-language access rights,
+- **Added:** the right-click pop-up, grouping by app, plain-language access rights,
   folder search, Restart, what to do once a file is free, and the installer.
 
 **Driver addresses may not be real.** Recent versions of Windows hide them unless

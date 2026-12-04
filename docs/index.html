@@ -201,10 +201,10 @@
   <div class="wrap">
     <div class="eyebrow">How it works</div>
     <h2>Three clicks from “in use” to done.</h2>
-    <p class="sub">No more closing apps one by one, or restarting to delete a file.</p>
+    <p class="sub">No more closing apps one by one, or restarting to delete a file. Right-clicking opens a small <strong>pop-up</strong> next to your file. For every detail, there's also the <a href="#full">full window</a>.</p>
     <div class="steps">
       <div class="step"><h3>Right-click it</h3><p>Choose <strong>What's using this?</strong> on any file or folder. On Windows 11, it's under <em>Show more options</em>. Or press <kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>U</kbd>.</p></div>
-      <div class="step"><h3>See who has it</h3><p>Each app is listed by its real name and icon, with what it's doing, like “Has it open for editing”, and the gentlest fix first.</p></div>
+      <div class="step"><h3>See who has it</h3><p>A pop-up opens next to the file. Each app is listed by its real name and icon, with what it's doing, like “Has it open for editing”, and the gentlest fix first.</p></div>
       <div class="step"><h3>Free it, and finish</h3><p>Exit or restart the app, then let it rename, move or recycle the file the moment it's released. You'll get a notification.</p></div>
     </div>
   </div>
@@ -244,10 +244,10 @@
         <img src="images/popup-folder-light.png" width="476" height="587" alt="Q3 Launch is in use by Atlas Notes and Ledger Sheets" style="max-width:420px;margin:auto">
       </picture>
     </div>
-    <div class="wide">
+    <div class="wide" id="full">
       <div class="eyebrow">The full window</div>
       <h3 style="font-size:26px;margin:6px 0 10px;letter-spacing:-.015em">Everything, explained.</h3>
-      <p class="sub" style="margin-bottom:16px">Grouped by app, with the signature, parent app, command line and what each handle can do in plain words: “Read and write”, not <code>0x12019f</code>.</p>
+      <p class="sub" style="margin-bottom:16px">Open WinHandlesPopup from the Start menu, or choose <strong>Show all handles</strong> in the pop-up. It searches everything every app has open, grouped by app, with the signature, parent app, command line and what each handle can do in plain words: “Read and write”, not <code>0x12019f</code>.</p>
       <picture>
         <source media="(prefers-color-scheme: dark)" srcset="images/main-dark.png">
         <img src="images/main-light.png" width="1280" height="760" alt="The full window with results grouped by app and a details panel">
@@ -265,7 +265,7 @@
       <div><strong>The safe choice is the default.</strong> Every prompt opens on No, Cancel or Stop, and Esc always backs out.</div>
       <div><strong>Exit never becomes a force close.</strong> If an app shows a dialog or has no safe window, nothing happens.</div>
       <div><strong>No mix-ups.</strong> It checks the process start time and the handle's type and name before acting, in case Windows reused them.</div>
-      <div><strong>Critical Windows processes are protected.</strong> They can't be ended, and the small window never offers to close their handles.</div>
+      <div><strong>Core parts of Windows are protected.</strong> You can't end them. If one has your file open, the pop-up leaves out <em>Close handle</em>, the button that frees a file without closing the app, because doing that to Windows itself can crash your PC. The full window still allows it, after a strong warning.</div>
       <div><strong>Undo works.</strong> Recycle, rename and move go through Windows, so File Explorer can undo them.</div>
       <div><strong>No admin surprises.</strong> Restart is off as admin, so apps don't come back with admin rights.</div>
     </div>
