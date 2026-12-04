@@ -1,0 +1,56 @@
+# Changelog
+
+## 2.0.0 — 2026-12-04
+
+The "What's using this?" release. WinHandlesPopup now explains what's holding a
+file in plain words, helps you free it safely, and finishes the job for you.
+
+### New
+
+- **The "What's using this?" window.** Right-click any file or folder. A small
+  window lists each app using it, with its real name, icon and what it's doing,
+  and the gentlest way to free it first: Exit, Restart or Close its handle.
+  Force close and the rest are under **More**.
+- **Real app names, icons and publishers.** From the service name, the file's
+  description or the exe name, with "File Explorer" for explorer.exe. Signatures
+  are checked offline, in the background.
+- **Restart** for File Explorer and apps registered with Windows Restart Manager.
+- **When it's free…** just tell me, move to Recycle Bin, rename or move. It
+  watches the file and does it the moment nothing is using it, then flashes the
+  window and shows a notification if you were elsewhere. As admin, **Delete at
+  restart** is there for files that can't be freed.
+- **Folders.** A new right-click entry for folders, which finds everything
+  inside the folder. Entries added by version 1 get it automatically.
+- **Results grouped by app**, which start closed when there are many.
+- **Details panel**: signature, start time, parent app, path, command line, and
+  what each handle can do, in plain words ("Read and write").
+- **Search as you type**, with type chips that show the counts and filter by type.
+- **Drop a file** on the window, **Win+Shift+U** for the file selected in File
+  Explorer, and an optional notification area icon.
+- **Activity list and Copy report** (Ctrl+L), to paste into a ticket or chat.
+- **A signed installer** that needs no admin rights: right-click entry, Start
+  menu and desktop shortcuts, Installed apps entry, updates in place, and an
+  uninstaller that cleans up after itself. Silent install with `/S`.
+
+### Improved
+
+- A status bar at the bottom replaces "timed out" in the title, with a tooltip
+  that explains handles that didn't answer.
+- Settings moved into an **Options** menu. Columns are chosen by right-clicking
+  the header, and the Name column fills the window, so there's no sideways scroll.
+- Hover a row for Copy, Show in folder and Close handle.
+- A progress bar while searching, and a starting screen with recent searches.
+- The window's size and position, columns and sort order are remembered.
+- Critical and protected apps are labelled, and the small window never offers to
+  close their handles.
+
+### Fixed
+
+- The small window could stay on "Checking" if a search finished at the same
+  moment it was started again.
+
+## 1.0.0
+
+The first version: a standalone C version of System Informer's **Find Handles or
+DLLs**, with exact file search, closing handles and ending apps safely, a
+right-click entry for files, and the Synode look in light and dark mode.

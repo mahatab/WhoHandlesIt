@@ -1,0 +1,52 @@
+#include <windows.h>
+#include <commctrl.h>
+#include "resource.h"
+#include "version.h"
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+IDI_APP ICON "app.ico"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION     VER_MAJOR,VER_MINOR,VER_PATCH,0
+PRODUCTVERSION  VER_MAJOR,VER_MINOR,VER_PATCH,0
+FILEOS          VOS_NT_WINDOWS32
+FILETYPE        VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", VER_PUBLISHER
+            VALUE "FileDescription", "What's using this?"
+            VALUE "FileVersion", VER_TEXT_FULL
+            VALUE "InternalName", "WinHandlesPopup"
+            VALUE "LegalCopyright", "MIT License. Based on System Informer."
+            VALUE "OriginalFilename", "WinHandlesPopup.exe"
+            VALUE "ProductName", "WinHandlesPopup"
+            VALUE "ProductVersion", VER_TEXT_FULL
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+
+IDD_FIND DIALOGEX 0, 0, 480, 260
+STYLE DS_SHELLFONT | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_POPUP | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU | WS_THICKFRAME
+EXSTYLE WS_EX_APPWINDOW | WS_EX_ACCEPTFILES
+CAPTION "Find Handles or DLLs"
+FONT 8, "MS Shell Dlg", 400, 0, 0x1
+BEGIN
+    /* Only the order matters here, for the Tab key. The window places these.
+     * The type chips are added after Options, and the details panel after
+     * the list. Find is never shown: it is what Enter does. */
+    EDITTEXT        IDC_TEXT, 0, 0, 100, 14, ES_AUTOHSCROLL | NOT WS_BORDER
+    DEFPUSHBUTTON   "Find", IDOK, 0, 0, 50, 14, NOT WS_VISIBLE
+    PUSHBUTTON      "&Options", IDC_MENU, 0, 0, 60, 14
+    LTEXT           "", IDC_STATUS, 0, 0, 400, 18, SS_NOPREFIX | NOT WS_VISIBLE
+    PUSHBUTTON      "&Stop waiting", IDC_STOP, 0, 0, 62, 14, NOT WS_VISIBLE
+    CONTROL         "", IDC_RESULTS, WC_LISTVIEW, LVS_REPORT | LVS_OWNERDATA | LVS_SHOWSELALWAYS | WS_TABSTOP, 0, 0, 472, 192
+    PUSHBUTTON      "Run as &admin", IDC_ELEVATE, 0, 0, 62, 14
+END

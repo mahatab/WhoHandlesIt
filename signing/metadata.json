@@ -1,0 +1,16 @@
+{
+  "Endpoint": "https://eus.codesigning.azure.net/",
+  "CodeSigningAccountName": "myartifactsigning",
+  "CertificateProfileName": "m2labs-public",
+  "ExcludeCredentials": [
+    "ManagedIdentityCredential",
+    "EnvironmentCredential",
+    "WorkloadIdentityCredential",
+    "SharedTokenCacheCredential",
+    "VisualStudioCredential",
+    "VisualStudioCodeCredential",
+    "AzurePowerShellCredential",
+    "AzureDeveloperCliCredential",
+    "InteractiveBrowserCredential"
+  ]
+}

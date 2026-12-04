@@ -1,0 +1,31 @@
+name: Build
+
+# Builds the app and setup, and runs the tests, on every push and pull request.
+# Releases are signed on a developer's PC with release.cmd, not here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test
+        shell: cmd
+        run: build.cmd test
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinHandlesPopup-unsigned
+          path: |
+            bin/WinHandlesPopup.exe
+            bin/WinHandlesPopup-Setup.exe
+          if-no-files-found: error

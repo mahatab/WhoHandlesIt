@@ -1,0 +1,12 @@
+# Build output
+bin/
+obj/
+dist/
+*.obj
+*.pdb
+*.ilk
+
+# Local only
+.claude/
+.vs/
+docs/proposal/
