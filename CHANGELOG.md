@@ -10,7 +10,7 @@ file in plain words, helps you free it safely, and finishes the job for you.
 - **The "What's using this?" pop-up.** Right-click any file or folder. A small
   pop-up opens next to it and lists each app using it, with its real name, icon
   and what it's doing, and the gentlest way to free it first: Exit, Restart or
-  Close handle (which frees the file without closing the app). Force close and
+  Close handle (releases the file without ending the process). Force close and
   the rest are under **More**.
 - **Real app names, icons and publishers.** From the service name, the file's
   description or the exe name, with "File Explorer" for explorer.exe. Signatures
@@ -42,9 +42,9 @@ file in plain words, helps you free it safely, and finishes the job for you.
 - Hover a row for Copy, Show in folder and Close handle.
 - A progress bar while searching, and a starting screen with recent searches.
 - The window's size and position, columns and sort order are remembered.
-- Core parts of Windows (critical processes) and protected apps are labelled.
-  If one has your file open, the pop-up leaves out Close handle. The full window
-  still allows it, after a strong warning.
+- Critical processes (`IsProcessCritical`) are labelled. Closing their handles
+  shows a stronger warning, and unelevated the pop-up disables it, since Windows
+  denies `PROCESS_DUP_HANDLE` on them anyway.
 
 ### Fixed
 

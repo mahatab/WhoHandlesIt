@@ -264,8 +264,8 @@
     <div class="safety">
       <div><strong>The safe choice is the default.</strong> Every prompt opens on No, Cancel or Stop, and Esc always backs out.</div>
       <div><strong>Exit never becomes a force close.</strong> If an app shows a dialog or has no safe window, nothing happens.</div>
-      <div><strong>No mix-ups.</strong> It checks the process start time and the handle's type and name before acting, in case Windows reused them.</div>
-      <div><strong>Core parts of Windows are protected.</strong> You can't end them. If one has your file open, the pop-up leaves out <em>Close handle</em>, the button that frees a file without closing the app, because doing that to Windows itself can crash your PC. The full window still allows it, after a strong warning.</div>
+      <div><strong>No PID or handle reuse.</strong> Before acting, it re-checks the process creation time and the object's type and name. <code>HANDLE_FLAG_PROTECT_FROM_CLOSE</code> is honoured.</div>
+      <div><strong>Critical processes are off limits.</strong> Anything <code>IsProcessCritical</code> flags is never terminated. Closing its handles needs <code>PROCESS_DUP_HANDLE</code>, which Windows denies a standard token on SYSTEM processes. Elevated, it's allowed behind a warning, since it can bugcheck with <code>CRITICAL_PROCESS_DIED</code>. PP/PPL processes refuse even then.</div>
       <div><strong>Undo works.</strong> Recycle, rename and move go through Windows, so File Explorer can undo them.</div>
       <div><strong>No admin surprises.</strong> Restart is off as admin, so apps don't come back with admin rights.</div>
     </div>

@@ -121,19 +121,21 @@ it silently. Setup exits with 0 on success, or a Windows error code.
 
 ---
 
-## Two ways to use it
+## Two views
 
-- **The pop-up.** Right-click a file or folder and choose **What's using this?**
-  A small window opens next to it. It shows only the apps using that file, with
-  buttons to free it. Most of the time, this is all you need.
-- **The full window.** Open WinHandlesPopup from the Start menu, or choose
-  **Show all handles** in the pop-up. It searches everything every app has open,
-  with full details.
+- **The pop-up** (`--file`, `--folder`, or **What's using this?** in the shell
+  context menu) runs a scoped search for one path and groups the results by
+  process, with one remediation per process.
+- **The full window** (Start menu, `--window`, or **Show all handles** in the
+  pop-up) is the system-wide handle and DLL search, with per-handle details:
+  object type and name, handle value, object address, granted access and flags.
 
-**What's a handle?** When an app opens a file, Windows gives it a *handle*: the
-app's hold on the file. While the app holds it, the file may be locked. **Close
-handle** takes that hold away, which frees the file without closing the app. It's
-a last resort, because the app doesn't expect it and may crash or lose work.
+**Close handle** releases the file without terminating the owner. It opens the
+process with `PROCESS_DUP_HANDLE`, re-validates the target (process creation
+time, object type and name), then calls `DuplicateHandle` with
+`DUPLICATE_CLOSE_SOURCE`. The process isn't told, so its next call on that handle
+fails with `ERROR_INVALID_HANDLE`, or worse, hits a reused handle value. Treat it
+as a last resort.
 
 ## Free a file or folder that is in use
 
@@ -146,8 +148,9 @@ a last resort, because the app doesn't expect it and may crash or lose work.
    - **Restart** (File Explorer, and apps that support it) asks Windows to close
      the app and start it again. Apps that haven't told Windows how to restart
      aren't offered this.
-   - **Close handle** frees the file without closing the app. It's offered
-     first only for apps with no window. Under
+   - **Close handle** releases the file without ending the process (see
+     [Two views](#two-views)). It's offered first only for processes with no
+     window. Under
      **More** are the other choices, including **Force close**. **Unsaved work is
      lost**, and closing a handle can make an app crash.
 3. Choose what happens **when it's free**: just tell you, move it to the
@@ -253,11 +256,17 @@ and `HKEY_CURRENT_USER\Software\Classes\Directory\shell\WinHandlesPopup.FindUsag
 - **Before closing a handle**, it checks the process start time and the object's
   type and name, in case Windows has reused the PID or handle value since the
   search. A tiny gap remains between the check and the close, and unnamed objects
-  can only be checked by type. Protected handles are refused.
-- **Core parts of Windows** (critical processes) are protected. If one has your
-  file open, the pop-up leaves out **Close handle**, because taking a file away
-  from Windows itself can crash or shut down your PC. The full window still
-  allows it, after a strong warning.
+  can only be checked by type. Handles with `HANDLE_FLAG_PROTECT_FROM_CLOSE` are
+  refused.
+- **Critical processes** (`IsProcessCritical`, such as csrss, smss, wininit,
+  services and winlogon, or any process that can't be queried) are never
+  terminated. Closing their handles needs `PROCESS_DUP_HANDLE` on a SYSTEM
+  process, which a standard user token doesn't get, so unelevated it fails with
+  access denied. Elevated, `SeDebugPrivilege` is enabled at startup, and Close
+  handle is allowed behind a warning: a handle pulled out from under a critical
+  process can take the system down with `CRITICAL_PROCESS_DIED`. Protected
+  processes (PP/PPL, such as csrss, smss and lsass with RunAsPPL) still deny the
+  access, even to an elevated token with `SeDebugPrivilege`.
 - **Before ending a program**, it checks the process start time, then uses that
   same open process, so another program cannot take its place. These are blocked:
   critical processes, processes that cannot be checked, the desktop and taskbar,
