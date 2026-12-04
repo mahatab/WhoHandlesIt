@@ -913,8 +913,12 @@ static void RunTests(const WCHAR *tag, DWORD pid, const Shared *shared, HANDLE c
     GetTempPathW(MAX_PATH, directory);
     GetLongPathNameW(directory, longDirectory, MAX_PATH);
     swprintf_s(text, MAX_PATH, L"%s%s-File.txt", longDirectory, tag);
+    swprintf_s(upper, MAX_PATH, L"%s%s-File.txt", directory, tag);
     r = Locate(search, pid, FIND_HANDLE, shared->file);
-    CHECK(r && _wcsicmp(r->name, text) == 0, "device path converted to exact DOS path");
+    /* Windows keeps the path a file was opened by, so a temporary folder with a
+     * short (8.3) name, as on build servers, stays short. */
+    CHECK(r && (_wcsicmp(r->name, text) == 0 || _wcsicmp(r->name, upper) == 0),
+          "device path converted to exact DOS path");
     CHECK(r && wcsncmp(r->originalName, L"\\Device\\", 8) == 0, "native path is kept");
     CHECK(r && wcsstr(r->processName, L"engine_tests") && r->access && r->processCreateTime,
           "process name, access and creation time are set");
