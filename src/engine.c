@@ -2571,6 +2571,15 @@ DWORD Find_CanEndProcess(const FindResult *r)
     return error;
 }
 
+DWORD Find_WindowState(DWORD pid)
+{
+    WindowList list = { 0 };
+
+    list.pid = pid;
+    EnumWindows(CollectWindow, (LPARAM)&list);
+    return !list.count ? FIND_ERROR_NO_WINDOW : list.busy ? FIND_ERROR_BUSY : ERROR_SUCCESS;
+}
+
 DWORD Find_RequestExit(const FindResult *r, HANDLE *process)
 {
     WindowList list = { 0 };

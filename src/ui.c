@@ -12,9 +12,9 @@
 UiPalette Ui;
 UiFonts   UiFont;
 
-#define PROP_VARIANT L"WinHandlesPopup.Variant"
-#define PROP_CHECKED L"WinHandlesPopup.Checked"
-#define PROP_FOCUS   L"WinHandlesPopup.ShowFocus" /* set on a window, for its buttons */
+#define PROP_VARIANT L"WhoHandlesIt.Variant"
+#define PROP_CHECKED L"WhoHandlesIt.Checked"
+#define PROP_FOCUS   L"WhoHandlesIt.ShowFocus" /* set on a window, for its buttons */
 
 /* ------------------------------------------------------------------------ */
 /* GDI+, for smooth corners. Its header is only for C++.                     */

@@ -1,7 +1,7 @@
 @echo off
 rem Builds a signed release in dist\:
-rem   WinHandlesPopup-<version>-Setup.exe   the installer, with the signed app inside
-rem   WinHandlesPopup-<version>-Portable.exe the app on its own
+rem   WhoHandlesIt-<version>-Setup.exe   the installer, with the signed app inside
+rem   WhoHandlesIt-<version>-Portable.exe the app on its own
 rem   SHA256SUMS.txt
 rem
 rem Signing uses Azure Artifact Signing (see signing\metadata.json), through
@@ -33,22 +33,22 @@ if defined SIGN if not defined SIGNTOOL (echo signtool.exe was not found. Instal
 call "%~dp0build.cmd" test || exit /b 1
 
 if defined SIGN (
-    call :sign bin\WinHandlesPopup.exe || exit /b 1
+    call :sign bin\WhoHandlesIt.exe || exit /b 1
     rem Setup again, around the signed app
     call "%~dp0build.cmd" setup || exit /b 1
-    call :sign bin\WinHandlesPopup-Setup.exe || exit /b 1
+    call :sign bin\WhoHandlesIt-Setup.exe || exit /b 1
 )
 
 if not exist dist mkdir dist
-copy /y bin\WinHandlesPopup-Setup.exe "dist\WinHandlesPopup-%VER%-Setup.exe" >nul || exit /b 1
-copy /y bin\WinHandlesPopup.exe "dist\WinHandlesPopup-%VER%-Portable.exe" >nul || exit /b 1
-powershell -NoProfile -Command "Get-ChildItem dist\WinHandlesPopup-%VER%-*.exe | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content dist\SHA256SUMS.txt -Encoding ascii" || exit /b 1
+copy /y bin\WhoHandlesIt-Setup.exe "dist\WhoHandlesIt-%VER%-Setup.exe" >nul || exit /b 1
+copy /y bin\WhoHandlesIt.exe "dist\WhoHandlesIt-%VER%-Portable.exe" >nul || exit /b 1
+powershell -NoProfile -Command "Get-ChildItem dist\WhoHandlesIt-%VER%-*.exe | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content dist\SHA256SUMS.txt -Encoding ascii" || exit /b 1
 type dist\SHA256SUMS.txt
 echo Release %VER% is in dist\
 exit /b 0
 
 :sign
-"%SIGNTOOL%" sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /d "WinHandlesPopup" /du "https://github.com/mahatab/WinHandlesPopup" /dlib "%ARTIFACT_SIGNING_DLIB%" /dmdf signing\metadata.json "%~1" || exit /b 1
+"%SIGNTOOL%" sign /fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /d "WhoHandlesIt" /du "https://github.com/mahatab/WhoHandlesIt" /dlib "%ARTIFACT_SIGNING_DLIB%" /dmdf signing\metadata.json "%~1" || exit /b 1
 "%SIGNTOOL%" verify /pa /tw "%~1" >nul || (echo The signature on %~1 did not verify. & exit /b 1)
 echo Signed %~1
 exit /b 0

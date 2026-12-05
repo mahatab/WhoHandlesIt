@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.1.0 — Unreleased
+
+### Changed
+
+- **Renamed to WhoHandlesIt** (formerly WinHandlesPopup). The app, the
+  installer, the settings key (`HKCU\Software\WhoHandlesIt`), the right-click
+  entries and the install folder all use the new name. Settings from
+  WinHandlesPopup are not carried over: uninstall WinHandlesPopup 2.0 from
+  Installed apps before installing.
+
+### Fixed
+
+- The pop-up could crash after you confirmed **Close handles**, **Exit** or
+  **Force close** if its background re-check finished while the confirmation
+  was open. It now waits until the confirmation or menu closes.
+- An app with no window was offered **Exit**, which can't work. It is now
+  offered **Close its handle**, as intended. The full window no longer offers
+  **Exit app** for it either.
+- Right after an app was asked to exit, the pop-up could show an out-of-date
+  check, briefly offering to close the handle of the app that was exiting.
+
 ## 2.0.0 — 2026-12-04
 
 The "What's using this?" release. WinHandlesPopup now explains what's holding a

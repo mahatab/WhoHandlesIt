@@ -24,8 +24,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: WinHandlesPopup-unsigned
+          name: WhoHandlesIt-unsigned
           path: |
-            bin/WinHandlesPopup.exe
-            bin/WinHandlesPopup-Setup.exe
+            bin/WhoHandlesIt.exe
+            bin/WhoHandlesIt-Setup.exe
           if-no-files-found: error

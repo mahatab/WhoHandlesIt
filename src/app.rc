@@ -20,10 +20,10 @@ BEGIN
             VALUE "CompanyName", VER_PUBLISHER
             VALUE "FileDescription", "What's using this?"
             VALUE "FileVersion", VER_TEXT_FULL
-            VALUE "InternalName", "WinHandlesPopup"
+            VALUE "InternalName", "WhoHandlesIt"
             VALUE "LegalCopyright", "MIT License. Based on System Informer."
-            VALUE "OriginalFilename", "WinHandlesPopup.exe"
-            VALUE "ProductName", "WinHandlesPopup"
+            VALUE "OriginalFilename", "WhoHandlesIt.exe"
+            VALUE "ProductName", "WhoHandlesIt"
             VALUE "ProductVersion", VER_TEXT_FULL
         END
     END

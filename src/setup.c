@@ -1,10 +1,10 @@
 /*
- * Setup for WinHandlesPopup. It installs the app for the current Windows
+ * Setup for WhoHandlesIt. It installs the app for the current Windows
  * account only, so it never needs admin rights, and removes it again.
  *
- *   WinHandlesPopup-Setup.exe                 install, with a window
- *   WinHandlesPopup-Setup.exe /S              install silently, with the defaults
- *   WinHandlesPopup-Setup.exe /dir <folder>   install somewhere else
+ *   WhoHandlesIt-Setup.exe                 install, with a window
+ *   WhoHandlesIt-Setup.exe /S              install silently, with the defaults
+ *   WhoHandlesIt-Setup.exe /dir <folder>   install somewhere else
  *   Uninstall.exe /uninstall [/S]             remove it
  *
  * The app is stored in this file as a resource (IDR_PAYLOAD), so the one
@@ -37,13 +37,13 @@
 #include "ui.h"
 #include "version.h"
 
-#define SETUP_CLASS    L"WinHandlesPopup.Setup"
-#define PRODUCT        L"WinHandlesPopup"
-#define APP_EXE        L"WinHandlesPopup.exe"
+#define SETUP_CLASS    L"WhoHandlesIt.Setup"
+#define PRODUCT        L"WhoHandlesIt"
+#define APP_EXE        L"WhoHandlesIt.exe"
 #define UNINSTALL_EXE  L"Uninstall.exe"
-#define SHORTCUT_NAME  L"WinHandlesPopup.lnk"
-#define UNINSTALL_KEY  L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WinHandlesPopup"
-#define SETTINGS_KEY   L"Software\\WinHandlesPopup"
+#define SHORTCUT_NAME  L"WhoHandlesIt.lnk"
+#define UNINSTALL_KEY  L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WhoHandlesIt"
+#define SETTINGS_KEY   L"Software\\WhoHandlesIt"
 #define VERSION_W      VER_WIDE(VER_TEXT)
 
 #define WIDTH          520 /* client area, in DIPs */
@@ -63,7 +63,7 @@
 #define WM_SETUP_STEP  (WM_APP + 1) /* wParam: the step now running */
 #define WM_SETUP_DONE  (WM_APP + 2) /* wParam: a Win32 error code */
 
-#define PROP_UNDER     L"WinHandlesPopup.Under"
+#define PROP_UNDER     L"WhoHandlesIt.Under"
 #define UNDER_PAGE     0
 #define UNDER_CARD     1
 #define UNDER_FOOTER   2
@@ -580,7 +580,7 @@ static BOOL RunFromTemp(void)
     GetModuleFileNameW(NULL, self, ARRAYSIZE(self));
     if (!GetTempPathW(ARRAYSIZE(temp), temp))
         return FALSE;
-    _snwprintf_s(copy, ARRAYSIZE(copy), _TRUNCATE, L"%sWinHandlesPopup-Uninstall-%lu.exe", temp,
+    _snwprintf_s(copy, ARRAYSIZE(copy), _TRUNCATE, L"%sWhoHandlesIt-Uninstall-%lu.exe", temp,
                  GetCurrentProcessId());
     if (!CopyFileW(self, copy, FALSE))
         return FALSE;
@@ -764,7 +764,7 @@ static void ShowState(State state)
         else
         {
             g.secondary = AddButton(IDCANCEL, L"Close", UI_SECONDARY, BS_PUSHBUTTON | WS_GROUP, UNDER_FOOTER);
-            g.primary = AddButton(IDOK, L"Open WinHandlesPopup", UI_PRIMARY, BS_DEFPUSHBUTTON, UNDER_FOOTER);
+            g.primary = AddButton(IDOK, L"Open WhoHandlesIt", UI_PRIMARY, BS_DEFPUSHBUTTON, UNDER_FOOTER);
         }
         break;
     case ST_FAILED:
@@ -799,8 +799,8 @@ static void Start(void)
     FindRunning(&running);
     if (running.count)
     {
-        BOOL go = Ui_Confirm(g.window, L"WinHandlesPopup Setup",
-                             L"WinHandlesPopup is running\n\nIt will be closed first. It saves its "
+        BOOL go = Ui_Confirm(g.window, L"WhoHandlesIt Setup",
+                             L"WhoHandlesIt is running\n\nIt will be closed first. It saves its "
                              L"settings as they change, so nothing is lost.",
                              L"Close it", L"Cancel", FALSE);
         FreeRunning(&running);
@@ -810,7 +810,7 @@ static void Start(void)
 
     if (g.uninstall)
     {
-        g.steps[0] = L"Closing WinHandlesPopup";
+        g.steps[0] = L"Closing WhoHandlesIt";
         g.steps[1] = L"Removing the right-click entry";
         g.steps[2] = g.removeSettings ? L"Removing shortcuts and settings" : L"Removing shortcuts";
         g.steps[3] = L"Removing the app";
@@ -862,7 +862,7 @@ static void StartUninstall(void)
     else
     {
         Fail(L"The uninstaller couldn't be started.", GetLastError());
-        Ui_Show(g.window, L"WinHandlesPopup Setup", g.error);
+        Ui_Show(g.window, L"WhoHandlesIt Setup", g.error);
     }
 }
 
@@ -927,9 +927,9 @@ static void DrawHeader(HDC dc, RECT client)
     switch (g.state)
     {
     case ST_DONE:
-        wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"WinHandlesPopup was removed"
-                                                      : g.update ? L"WinHandlesPopup is up to date"
-                                                                 : L"WinHandlesPopup is ready");
+        wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"WhoHandlesIt was removed"
+                                                      : g.update ? L"WhoHandlesIt is up to date"
+                                                                 : L"WhoHandlesIt is ready");
         break;
     case ST_FAILED:
         wcscpy_s(title, ARRAYSIZE(title), L"Setup couldn't finish");
@@ -938,7 +938,7 @@ static void DrawHeader(HDC dc, RECT client)
         wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"Uninstalling..." : g.update ? L"Updating..." : L"Installing...");
         break;
     default:
-        wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"Uninstall WinHandlesPopup" : L"WinHandlesPopup");
+        wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"Uninstall WhoHandlesIt" : L"WhoHandlesIt");
         break;
     }
     Ui_Text(dc, title, text, UiFont.title, Ui.text, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
@@ -1111,7 +1111,7 @@ static void DrawMenuPicture(HDC dc, RECT client)
     }
 
     SetRect(&text, S(PAD), menu.bottom + S(28), client.right - S(PAD), menu.bottom + S(72));
-    Ui_Text(dc, L"Or open WinHandlesPopup from the Start menu to search for any file, DLL or "
+    Ui_Text(dc, L"Or open WhoHandlesIt from the Start menu to search for any file, DLL or "
                 L"registry key.",
             text, UiFont.caption, Ui.textTertiary, DT_WORDBREAK | DT_NOPREFIX);
 }
@@ -1513,7 +1513,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR commandLine, i
         width = MulDiv(WIDTH + 16, (int)dpi, 96);
         height = MulDiv(ClientHeight() + 40, (int)dpi, 96);
         window = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_APPWINDOW, SETUP_CLASS,
-                                 g.uninstall ? L"Uninstall WinHandlesPopup" : L"WinHandlesPopup Setup",
+                                 g.uninstall ? L"Uninstall WhoHandlesIt" : L"WhoHandlesIt Setup",
                                  WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX | WS_CLIPCHILDREN,
                                  monitor.rcWork.left + (monitor.rcWork.right - monitor.rcWork.left - width) / 2,
                                  monitor.rcWork.top + (monitor.rcWork.bottom - monitor.rcWork.top - height) / 2,

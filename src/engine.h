@@ -99,6 +99,11 @@ DWORD Find_CloseHandle(const FindResult *result);
  * or FIND_ERROR_*. */
 DWORD Find_CanEndProcess(const FindResult *result);
 
+/* Whether the process can be asked to exit right now: ERROR_SUCCESS if it has a
+ * main window, FIND_ERROR_NO_WINDOW if it has none, FIND_ERROR_BUSY if one has
+ * a dialog open. Does not check the PID; use after Find_CanEndProcess. */
+DWORD Find_WindowState(DWORD pid);
+
 /* Asks the process to close its windows, and never forces it. On success,
  * *process can be waited on, and must be closed by the caller. */
 DWORD Find_RequestExit(const FindResult *result, HANDLE *process);

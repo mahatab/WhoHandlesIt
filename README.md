@@ -2,7 +2,7 @@
 
 <img src="docs/images/icon.png" width="80" alt="">
 
-# WinHandlesPopup
+# WhoHandlesIt
 
 **Find out what's using a file, and free it.**
 
@@ -10,23 +10,22 @@ Right-click any file or folder in File Explorer and choose **What's using this?*
 You see which apps have it open, by name and icon, and the safest way to let it go.
 Then it can rename, move or recycle the file the moment it's free.
 
-[![Download](https://img.shields.io/github/v/release/mahatab/WinHandlesPopup?label=Download&color=D97757&style=for-the-badge)](https://github.com/mahatab/WinHandlesPopup/releases/latest)
+[![Download](https://img.shields.io/github/v/release/mahatab/WhoHandlesIt?label=Download&color=D97757&style=for-the-badge)](https://github.com/mahatab/WhoHandlesIt/releases/latest)
 &nbsp;
-[![Website](https://img.shields.io/badge/Website-mahatab.github.io-292524?style=for-the-badge)](https://mahatab.github.io/WinHandlesPopup/)
+[![Website](https://img.shields.io/badge/Website-mahatab.github.io-292524?style=for-the-badge)](https://mahatab.github.io/WhoHandlesIt/)
 
 ![Windows 10 and 11](https://img.shields.io/badge/Windows-10%201809%2B%20%C2%B7%2011-0078D4?logo=windows11&logoColor=white)
 ![Signed](https://img.shields.io/badge/installer-signed-10A37F)
 ![No admin](https://img.shields.io/badge/install-no%20admin%20needed-10A37F)
 ![Size](https://img.shields.io/badge/size-under%20600%20KB-78716C)
 ![License: MIT](https://img.shields.io/badge/license-MIT-78716C)
-[![Build](https://github.com/mahatab/WinHandlesPopup/actions/workflows/build.yml/badge.svg)](https://github.com/mahatab/WinHandlesPopup/actions/workflows/build.yml)
+[![Build](https://github.com/mahatab/WhoHandlesIt/actions/workflows/build.yml/badge.svg)](https://github.com/mahatab/WhoHandlesIt/actions/workflows/build.yml)
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/popup-in-use-dark.png">
-  <img src="docs/images/popup-in-use-light.png" width="420" alt="The What's using this? window: Quarterly report.docx is in use by Atlas Notes, with an Exit Atlas Notes button and choices for what to do when it's free">
-</picture>
+<a href="https://mahatab.github.io/WhoHandlesIt/#demo"><img src="docs/images/video-poster.jpg" width="720" alt="Play the demo video: right-click a folder in File Explorer to see the three apps using it, see its five handles in the full window and close one there, then free the rest from the pop-up"></a>
+
+<sub>▶ <a href="https://mahatab.github.io/WhoHandlesIt/#demo">Watch the demo</a> (about two minutes, with sound) · <a href="docs/media/demo.mp4">download the MP4</a></sub>
 
 </div>
 
@@ -35,7 +34,7 @@ Then it can rename, move or recycle the file the moment it's free.
 ## Why
 
 *"The action can't be completed because the file is open in another program."*
-Windows rarely says which program. WinHandlesPopup does, in a second, and helps you
+Windows rarely says which program. WhoHandlesIt does, in a second, and helps you
 end it without losing work. It's a standalone C version of System Informer's
 **Find Handles or DLLs**, with a friendlier window on top. It needs no driver, no
 runtime and no admin rights.
@@ -53,69 +52,57 @@ runtime and no admin rights.
 
 <table>
 <tr>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/popup-folder-dark.png">
-  <img src="docs/images/popup-folder-light.png" alt="A folder in use by two apps, Atlas Notes and Ledger Sheets">
-</picture>
-<p align="center"><sub>A folder, used by two apps</sub></p>
+<td width="50%" valign="top">
+<img src="docs/images/popup-in-use-dark.png" alt="Q3 Launch is in use by three apps: Atlas Notes, Cirrus Sync and Ledger Sheets, each with its own fix">
+<p align="center"><sub>A folder, used by three apps</sub></p>
 </td>
-<td width="50%">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/popup-free-dark.png">
-  <img src="docs/images/popup-free-light.png" alt="Quarterly report.docx is free">
-</picture>
+<td width="50%" valign="top">
+<img src="docs/images/popup-handle-dark.png" alt="Launch plan.pdf is in use by Cirrus Sync, which has no window, with Close its handle as the first choice">
+<p align="center"><sub>No window to close? Close just its handle</sub></p>
+<br>
+<img src="docs/images/popup-free-dark.png" alt="Q3 Launch is free: nothing is using it or anything in it now">
 <p align="center"><sub>…and the moment it's free</sub></p>
 </td>
 </tr>
 </table>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/main-dark.png">
-  <img src="docs/images/main-light.png" alt="The full window: results grouped by app, with a details panel showing the publisher, start time, path, command line and access in plain words">
-</picture>
+<img src="docs/images/main-dark.png" alt="The full window: C:\Demo\Q3 Launch is used by Atlas Notes, Cirrus Sync and Ledger Sheets, with details for a Cirrus Sync handle">
 <p align="center"><sub>The full window: every handle and DLL, grouped by app, with details in plain words</sub></p>
 
 ## Install
 
-1. Download **`WinHandlesPopup-2.0.0-Setup.exe`** from the
-   [latest release](https://github.com/mahatab/WinHandlesPopup/releases/latest).
+1. Download **`WhoHandlesIt-2.1.0-Setup.exe`** from the
+   [latest release](https://github.com/mahatab/WhoHandlesIt/releases/latest).
 2. Run it and choose **Install**. It installs for you only, in
-   `%LOCALAPPDATA%\Programs\WinHandlesPopup`, so Windows doesn't ask for admin rights.
+   `%LOCALAPPDATA%\Programs\WhoHandlesIt`, so Windows doesn't ask for admin rights.
 3. Right-click any file or folder and choose **What's using this?** On Windows 11,
    it's under **Show more options**.
 
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-dark.png">
-  <img src="docs/images/setup-light.png" width="400" alt="WinHandlesPopup Setup, with switches for the right-click menu, the Start menu and a desktop shortcut">
-</picture>
+<img src="docs/images/setup-dark.png" width="400" alt="WhoHandlesIt Setup, with switches for the right-click menu, the Start menu and a desktop shortcut">
 &nbsp;
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/setup-done-dark.png">
-  <img src="docs/images/setup-done-light.png" width="400" alt="Setup is done, with a picture of where to find What's using this? in the right-click menu">
-</picture>
+<img src="docs/images/setup-done-dark.png" width="400" alt="Setup is done, with a picture of where to find What's using this? in the right-click menu">
 </p>
 
 Both the installer and the app are signed by **Mahatab Ur Rashid**, through Azure
 Artifact Signing, with a Microsoft timestamp. To check a download:
 
 ```powershell
-Get-AuthenticodeSignature .\WinHandlesPopup-2.0.0-Setup.exe | Format-List Status, SignerCertificate
-Get-FileHash .\WinHandlesPopup-2.0.0-Setup.exe -Algorithm SHA256   # compare with SHA256SUMS.txt
+Get-AuthenticodeSignature .\WhoHandlesIt-2.1.0-Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\WhoHandlesIt-2.1.0-Setup.exe -Algorithm SHA256   # compare with SHA256SUMS.txt
 ```
 
-**Portable:** `WinHandlesPopup-2.0.0-Portable.exe` is the app on its own. Run it
+**Portable:** `WhoHandlesIt-2.1.0-Portable.exe` is the app on its own. Run it
 from anywhere, and add the right-click entry from **Options**.
 
 **Updating:** run the new installer. It finds the copy you have, keeps your choices
 and closes the app first if it's running.
 
-**Uninstalling:** *Settings > Apps > Installed apps > WinHandlesPopup > Uninstall*.
+**Uninstalling:** *Settings > Apps > Installed apps > WhoHandlesIt > Uninstall*.
 It removes the app, its right-click entry and shortcuts, and, unless you keep them,
 its settings. Files you renamed, moved or recycled with it stay as they are.
 
-**For IT:** `WinHandlesPopup-2.0.0-Setup.exe /S` installs silently with the defaults,
+**For IT:** `WhoHandlesIt-2.1.0-Setup.exe /S` installs silently with the defaults,
 and `/dir <folder>` installs somewhere else. `Uninstall.exe /uninstall /S` removes
 it silently. Setup exits with 0 on success, or a Windows error code.
 
@@ -170,11 +157,11 @@ respond, and file permissions can also prevent changes.
 ## Search
 
 ```
-WinHandlesPopup.exe [text]
-WinHandlesPopup.exe --text <text> [--type <type>] [--match-case]
-WinHandlesPopup.exe --file <path> [--window]
-WinHandlesPopup.exe --folder <path> [--window]
-WinHandlesPopup.exe --register | --unregister
+WhoHandlesIt.exe [text]
+WhoHandlesIt.exe --text <text> [--type <type>] [--match-case]
+WhoHandlesIt.exe --file <path> [--window]
+WhoHandlesIt.exe --folder <path> [--window]
+WhoHandlesIt.exe --register | --unregister
 ```
 
 `--file` and `--folder` open the pop-up. Add `--window` to open the full window
@@ -237,7 +224,7 @@ when you close its window, so that `Win+Shift+U` works at any time.
 ## Right-click menu
 
 Setup adds the entry for you. Without setup, choose **Options > Add to
-right-click menu** in the app, or run `WinHandlesPopup.exe --register` (and
+right-click menu** in the app, or run `WhoHandlesIt.exe --register` (and
 `--unregister` to remove it).
 
 This only changes the app's own entry, for your Windows account. It does not need
@@ -246,10 +233,10 @@ different account's menu. If User Account Control is off, everything may run as
 admin, so the entry cannot be added. The app's path must not contain a `%` sign.
 
 The entries are stored in
-`HKEY_CURRENT_USER\Software\Classes\*\shell\WinHandlesPopup.FindUsage` (files)
-and `HKEY_CURRENT_USER\Software\Classes\Directory\shell\WinHandlesPopup.FindUsage`
+`HKEY_CURRENT_USER\Software\Classes\*\shell\WhoHandlesIt.FindUsage` (files)
+and `HKEY_CURRENT_USER\Software\Classes\Directory\shell\WhoHandlesIt.FindUsage`
 (folders). Settings, such as the window's size and recent searches, are in
-`HKEY_CURRENT_USER\Software\WinHandlesPopup`.
+`HKEY_CURRENT_USER\Software\WhoHandlesIt`.
 
 ## Safety
 
@@ -302,7 +289,7 @@ default.
 Requires Visual Studio 2022 with the *Desktop development with C++* workload.
 
 ```
-build.cmd           builds bin\WinHandlesPopup.exe and bin\WinHandlesPopup-Setup.exe
+build.cmd           builds bin\WhoHandlesIt.exe and bin\WhoHandlesIt-Setup.exe
 build.cmd test      also runs the tests
 release.cmd         builds, tests and signs a release into dist\
 release.cmd unsigned  the same, without signing

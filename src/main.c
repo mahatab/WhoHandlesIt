@@ -26,7 +26,7 @@
 #include <wchar.h>
 
 #define APP_TITLE          L"Find Handles or DLLs"
-#define DETAILS_CLASS      L"WinHandlesPopup.Details"
+#define DETAILS_CLASS      L"WhoHandlesIt.Details"
 
 #define WM_SEARCH_FINISHED (WM_APP + 1)
 #define WM_RESTARTED       (WM_APP + 2)
@@ -1517,7 +1517,7 @@ static void BuildReport(TextBuffer *buffer)
     GetSystemTimeAsFileTime(&time);
     Describe_Time(((ULONGLONG)time.dwHighDateTime << 32) | time.dwLowDateTime, when, ARRAYSIZE(when));
 
-    Append(buffer, L"WinHandlesPopup report\r\n");
+    Append(buffer, L"WhoHandlesIt report\r\n");
     _snwprintf_s(line, ARRAYSIZE(line), _TRUNCATE, L"Created %s, running %s\r\n\r\n", when,
                  g_elevated ? L"as admin" : L"as a normal user");
     Append(buffer, line);
@@ -2784,7 +2784,8 @@ static void LayoutDetailButtons(void)
         switch (id)
         {
         case ID_EXIT_APP:
-            enable = enable && app && (app->endError == ERROR_SUCCESS || app->endError == FIND_ERROR_BUSY);
+            enable = enable && app && (app->endError == ERROR_SUCCESS || app->endError == FIND_ERROR_BUSY) &&
+                     Find_WindowState(app->pid) != FIND_ERROR_NO_WINDOW;
             break;
         case ID_RESTART_APP:
             show = show && app && !g_elevated && (app->shell || app->endError == ERROR_SUCCESS);
@@ -4145,12 +4146,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR commandLine, i
     case SHELL_INVALID:
         Ui_Show(NULL, APP_TITLE,
                 L"How to run this app\n\n"
-                L"WinHandlesPopup.exe [text]\n\n"
-                L"WinHandlesPopup.exe --text <text> [--type <type>] [--match-case]\n\n"
-                L"WinHandlesPopup.exe --file <path> [--window]\n\n"
-                L"WinHandlesPopup.exe --folder <path> [--window]\n\n"
-                L"WinHandlesPopup.exe --register\n\n"
-                L"WinHandlesPopup.exe --unregister");
+                L"WhoHandlesIt.exe [text]\n\n"
+                L"WhoHandlesIt.exe --text <text> [--type <type>] [--match-case]\n\n"
+                L"WhoHandlesIt.exe --file <path> [--window]\n\n"
+                L"WhoHandlesIt.exe --folder <path> [--window]\n\n"
+                L"WhoHandlesIt.exe --register\n\n"
+                L"WhoHandlesIt.exe --unregister");
         return 2;
     default:
         break;

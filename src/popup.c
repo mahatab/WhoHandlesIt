@@ -23,7 +23,7 @@
 #include <stdlib.h>
 #include <wchar.h>
 
-#define POPUP_CLASS        L"WinHandlesPopup.Unlock"
+#define POPUP_CLASS        L"WhoHandlesIt.Unlock"
 #define POPUP_WIDTH        460
 #define PAD                20
 #define CARD_PAD           14
@@ -57,7 +57,7 @@
 #define CMD_FORCE          504
 #define CMD_COPY           505
 
-#define PROP_UNDER         L"WinHandlesPopup.Under" /* which surface a button is on */
+#define PROP_UNDER         L"WhoHandlesIt.Under" /* which surface a button is on */
 
 enum { UNDER_PAGE, UNDER_CARD, UNDER_FOOTER };
 enum { THEN_TELL, THEN_RECYCLE, THEN_RENAME, THEN_MOVE, THEN_COUNT };
@@ -103,6 +103,9 @@ typedef struct Popup
 
     FindSearch *search;   /* what the holders point into */
     FindSearch *pending;  /* a newer search that is still running */
+    BOOL again;           /* search again once it ends: its answer is out of date */
+    int modal;            /* a confirmation or menu is open, acting on the holders */
+    BOOL deferred;        /* the pending search ended while one was open */
     int searches;
     ULONGLONG lastSearch;
     PopupState state;
@@ -117,6 +120,7 @@ typedef struct Popup
     WCHAR newPath[MAX_PATH * 4];
 
     HANDLE exitProcess;   /* an app being waited for */
+    DWORD exitPid;
     WCHAR exitName[128];
     BOOL restarting;
 
@@ -216,10 +220,22 @@ static BOOL IsQuickToLetGo(const AppInfo *app)
     return FALSE;
 }
 
+/* Whether it can be ended, then whether it can be asked to exit right now. The
+ * windows are checked each time, since they change while the pop-up is open. An
+ * app already asked to exit has closed its windows, but is still exiting. */
+static DWORD ExitState(const Popup *p, const AppInfo *app)
+{
+    if (app->endError != ERROR_SUCCESS)
+        return app->endError;
+    if (p->exitProcess && app->pid == p->exitPid)
+        return ERROR_SUCCESS;
+    return Find_WindowState(app->pid);
+}
+
 static void Describe(Popup *p, Holder *h)
 {
     const AppInfo *app = h->app;
-    DWORD end = app->endError;
+    DWORD end = ExitState(p, app);
 
     if (app->shell)
         h->action = app->restartable && !p->elevated ? ACT_RESTART : ACT_NONE;
@@ -396,7 +412,10 @@ static void StartSearch(Popup *p)
     FindOptions options = { 0 };
 
     if (p->pending)
+    {
+        p->again = TRUE;
         return;
+    }
     options.path = p->path;
     options.folder = p->folder;
     App_Begin();
@@ -539,6 +558,23 @@ static void SearchFinished(Popup *p, const FindSearch *which)
     if (!p->pending || which != p->pending || !Find_Wait(p->pending, 500))
         return;
 
+    /* A confirmation or menu is acting on the holders: keep them until it closes. */
+    if (p->modal)
+    {
+        p->deferred = TRUE;
+        return;
+    }
+
+    /* Something was done while it ran, such as an app exiting: start over. */
+    if (p->again)
+    {
+        p->again = FALSE;
+        Find_Free(p->pending);
+        p->pending = NULL;
+        StartSearch(p);
+        return;
+    }
+
     /* The holders point into the old search, so they go first. */
     Find_Free(p->search);
     p->search = p->pending;
@@ -632,13 +668,41 @@ static void GetErrorText(DWORD error, WCHAR *text, size_t length)
         _snwprintf_s(text, length, _TRUNCATE, L"Error %lu.", error);
 }
 
+/* While a confirmation or menu is open, a search that ends must not replace the
+ * holders the caller is acting on: it is handled once the caller has returned. */
+static void BeginModal(Popup *p)
+{
+    p->modal++;
+}
+
+static void EndModal(Popup *p)
+{
+    if (--p->modal == 0 && p->deferred)
+    {
+        p->deferred = FALSE;
+        PostMessageW(p->window, WM_POPUP_SEARCHED, 0, (LPARAM)p->pending);
+    }
+}
+
+static BOOL Confirm(Popup *p, const WCHAR *text, const WCHAR *yes, BOOL danger)
+{
+    BOOL ok;
+
+    BeginModal(p);
+    ok = Ui_Confirm(p->window, L"What's using this?", text, yes, L"Cancel", danger);
+    EndModal(p);
+    return ok;
+}
+
 static void ShowError(Popup *p, const WCHAR *what, DWORD error)
 {
     WCHAR reason[512], message[768];
 
     GetErrorText(error, reason, ARRAYSIZE(reason));
     _snwprintf_s(message, ARRAYSIZE(message), _TRUNCATE, L"%s\n\n%s", what, reason);
+    BeginModal(p);
     Ui_Show(p->window, L"What's using this?", message);
+    EndModal(p);
 }
 
 static void ExitHolder(Popup *p, Holder *h)
@@ -651,7 +715,7 @@ static void ExitHolder(Popup *p, Holder *h)
     _snwprintf_s(message, ARRAYSIZE(message), _TRUNCATE,
                  L"Exit %s?\n\nIt will be asked to close all its windows normally. Save your work "
                  L"if it asks.", h->app->name);
-    if (!Ui_Confirm(p->window, L"What's using this?", message, L"Exit", L"Cancel", FALSE))
+    if (!Confirm(p, message, L"Exit", FALSE))
         return;
 
     error = Find_RequestExit(h->first, &p->exitProcess);
@@ -662,6 +726,7 @@ static void ExitHolder(Popup *p, Holder *h)
         return;
     }
     Log_Add(L"Asked %s (%lu) to exit", h->app->name, h->app->pid);
+    p->exitPid = h->app->pid;
     wcsncpy_s(p->exitName, ARRAYSIZE(p->exitName), h->app->name, _TRUNCATE);
     SetTimer(p->window, TIMER_EXIT, 250, NULL);
     Relayout(p);
@@ -675,7 +740,7 @@ static void ForceHolder(Popup *p, Holder *h)
     _snwprintf_s(message, ARRAYSIZE(message), _TRUNCATE,
                  L"Force close %s?\n\nIts unsaved work will be lost, and files it is writing may be "
                  L"damaged.", h->app->name);
-    if (!Ui_Confirm(p->window, L"What's using this?", message, L"Force close", L"Cancel", TRUE))
+    if (!Confirm(p, message, L"Force close", TRUE))
         return;
 
     error = Find_ForceExit(h->first);
@@ -701,8 +766,7 @@ static void CloseHandles(Popup *p, Holder *h)
                  L"uses %s.",
                  h->handles == 1 ? L"its handle" : L"its handles", h->app->name, h->app->name,
                  p->folder ? L"them" : L"the file");
-    if (!Ui_Confirm(p->window, L"What's using this?", message,
-                    h->handles == 1 ? L"Close handle" : L"Close handles", L"Cancel", h->app->critical))
+    if (!Confirm(p, message, h->handles == 1 ? L"Close handle" : L"Close handles", h->app->critical))
         return;
 
     for (k = 0; k < total; k++)
@@ -759,7 +823,7 @@ static void RestartHolder(Popup *p, Holder *h)
     _snwprintf_s(message, ARRAYSIZE(message), _TRUNCATE,
                  L"Restart %s?\n\nWindows will ask it to close, then start it again. Apps that "
                  L"support this usually reopen what you had open.", h->app->name);
-    if (!Ui_Confirm(p->window, L"What's using this?", message, L"Restart", L"Cancel", FALSE))
+    if (!Confirm(p, message, L"Restart", FALSE))
         return;
 
     if ((job = malloc(sizeof(*job))) == NULL)
@@ -808,7 +872,7 @@ static void ShowMore(Popup *p, int index)
 {
     Holder *h = &p->holders[index];
     const AppInfo *app = h->app;
-    DWORD end = app->endError;
+    DWORD end = ExitState(p, app);
     BOOL canRestart = app->restartable && !p->elevated && (end == ERROR_SUCCESS || app->shell);
     BOOL canExit = end == ERROR_SUCCESS || end == FIND_ERROR_BUSY;
     BOOL canForce = end == ERROR_SUCCESS || end == FIND_ERROR_NO_WINDOW || end == FIND_ERROR_BUSY;
@@ -839,11 +903,9 @@ static void ShowMore(Popup *p, int index)
     Ui_MenuAdd(menu, 0, NULL, 0);
     Ui_MenuAdd(menu, CMD_COPY, L"&Copy details", 0);
 
+    /* The holders stay put until the menu and anything it opens have closed. */
+    BeginModal(p);
     command = Ui_MenuShow(menu, p->window, rect.left, rect.bottom + 2);
-
-    /* The search may have been replaced while the menu was open. */
-    if (index >= p->holderCount || p->holders[index].app != app)
-        return;
 
     switch (command)
     {
@@ -859,6 +921,7 @@ static void ShowMore(Popup *p, int index)
         CopyText(p->window, details);
         break;
     }
+    EndModal(p);
 }
 
 static void RunElevated(Popup *p)

@@ -8,7 +8,7 @@ IDI_APP ICON "app.ico"
 
 /* The app that setup installs. build.cmd setup copies it here first, after
  * signing it when a release is built. */
-IDR_PAYLOAD RCDATA "..\\obj\\payload\\WinHandlesPopup.exe"
+IDR_PAYLOAD RCDATA "..\\obj\\payload\\WhoHandlesIt.exe"
 
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION     VER_MAJOR,VER_MINOR,VER_PATCH,0
@@ -21,12 +21,12 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", VER_PUBLISHER
-            VALUE "FileDescription", "WinHandlesPopup Setup"
+            VALUE "FileDescription", "WhoHandlesIt Setup"
             VALUE "FileVersion", VER_TEXT_FULL
-            VALUE "InternalName", "WinHandlesPopup-Setup"
+            VALUE "InternalName", "WhoHandlesIt-Setup"
             VALUE "LegalCopyright", "MIT License. Based on System Informer."
-            VALUE "OriginalFilename", "WinHandlesPopup-Setup.exe"
-            VALUE "ProductName", "WinHandlesPopup"
+            VALUE "OriginalFilename", "WhoHandlesIt-Setup.exe"
+            VALUE "ProductName", "WhoHandlesIt"
             VALUE "ProductVersion", VER_TEXT_FULL
         END
     END

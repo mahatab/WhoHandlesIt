@@ -1,6 +1,6 @@
 /*
  * Settings, kept for the current Windows account under
- * HKEY_CURRENT_USER\Software\WinHandlesPopup.
+ * HKEY_CURRENT_USER\Software\WhoHandlesIt.
  */
 #ifndef SETTINGS_H
 #define SETTINGS_H
@@ -10,7 +10,7 @@
 #endif
 #include <windows.h>
 
-#define SETTINGS_KEY    L"Software\\WinHandlesPopup"
+#define SETTINGS_KEY    L"Software\\WhoHandlesIt"
 #define RECENT_MAX      8
 #define RECENT_LENGTH   260
 

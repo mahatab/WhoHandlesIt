@@ -12,8 +12,8 @@
 #define SHELL_MENU_TEXT L"What's using this?"
 
 /* Only these keys are ever created or deleted: one for files, one for folders. */
-#define SHELL_MENU_KEY        L"Software\\Classes\\*\\shell\\WinHandlesPopup.FindUsage"
-#define SHELL_FOLDER_MENU_KEY L"Software\\Classes\\Directory\\shell\\WinHandlesPopup.FindUsage"
+#define SHELL_MENU_KEY        L"Software\\Classes\\*\\shell\\WhoHandlesIt.FindUsage"
+#define SHELL_FOLDER_MENU_KEY L"Software\\Classes\\Directory\\shell\\WhoHandlesIt.FindUsage"
 
 typedef enum ShellAction
 {

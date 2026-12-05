@@ -1,9 +1,9 @@
 @echo off
-rem Builds bin\WinHandlesPopup.exe, bin\WinHandlesPopup-Setup.exe and
+rem Builds bin\WhoHandlesIt.exe, bin\WhoHandlesIt-Setup.exe and
 rem bin\engine_tests.exe (64-bit).
 rem   build.cmd         build
 rem   build.cmd test    build, then run the tests
-rem   build.cmd setup   only build setup again, around bin\WinHandlesPopup.exe as
+rem   build.cmd setup   only build setup again, around bin\WhoHandlesIt.exe as
 rem                     it is now (release.cmd uses this after signing the app)
 setlocal
 cd /d "%~dp0"
@@ -34,10 +34,10 @@ set APPLIBS=user32.lib gdi32.lib gdiplus.lib dwmapi.lib uxtheme.lib comctl32.lib
 if /i "%~1"=="setup" goto setup
 
 rc /nologo /fo obj\app.res src\app.rc || exit /b 1
-cl %CFLAGS% %APPSOURCES% obj\app.res /Febin\WinHandlesPopup.exe %LFLAGS% /SUBSYSTEM:WINDOWS /MANIFEST:NO %ENGINELIBS% %APPLIBS% || exit /b 1
+cl %CFLAGS% %APPSOURCES% obj\app.res /Febin\WhoHandlesIt.exe %LFLAGS% /SUBSYSTEM:WINDOWS /MANIFEST:NO %ENGINELIBS% %APPLIBS% || exit /b 1
 cl %CFLAGS% tests\engine_tests.c src\engine.c src\shell.c src\describe.c src\files.c /Febin\engine_tests.exe %LFLAGS% /SUBSYSTEM:CONSOLE %ENGINELIBS% ws2_32.lib user32.lib shell32.lib ole32.lib || exit /b 1
 call :setup || exit /b 1
-echo Built bin\WinHandlesPopup.exe and bin\WinHandlesPopup-Setup.exe
+echo Built bin\WhoHandlesIt.exe and bin\WhoHandlesIt-Setup.exe
 
 if /i "%~1"=="test" (
     bin\engine_tests.exe || exit /b 1
@@ -47,9 +47,9 @@ exit /b 0
 rem Setup carries the app inside it, as a resource.
 :setup
 if not exist obj\payload mkdir obj\payload
-copy /y bin\WinHandlesPopup.exe obj\payload\WinHandlesPopup.exe >nul || exit /b 1
+copy /y bin\WhoHandlesIt.exe obj\payload\WhoHandlesIt.exe >nul || exit /b 1
 rc /nologo /fo obj\setup.res src\setup.rc || exit /b 1
-cl %CFLAGS% src\setup.c src\shell.c src\ui.c obj\setup.res /Febin\WinHandlesPopup-Setup.exe %LFLAGS% /SUBSYSTEM:WINDOWS /MANIFEST:NO %SETUPLIBS% || exit /b 1
+cl %CFLAGS% src\setup.c src\shell.c src\ui.c obj\setup.res /Febin\WhoHandlesIt-Setup.exe %LFLAGS% /SUBSYSTEM:WINDOWS /MANIFEST:NO %SETUPLIBS% || exit /b 1
 exit /b 0
 
 :novs

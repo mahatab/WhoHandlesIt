@@ -621,6 +621,7 @@ static void RunExitTests(void)
     process = StartHelper(L"close", NULL, &helper);
     CHECK(Find_CanEndProcess(&helper) == ERROR_SUCCESS && IsRunning(process),
           "checking whether it can be ended does not end it");
+    CHECK(Find_WindowState(helper.pid) == ERROR_SUCCESS, "a window to ask is found");
 
     other = helper;
     other.processCreateTime++;
@@ -652,9 +653,11 @@ static void RunExitTests(void)
     process = StartHelper(L"none", NULL, &helper);
     CHECK(Find_RequestExit(&helper, &wait) == FIND_ERROR_NO_WINDOW && !wait && IsRunning(process),
           "an app with no window is left alone");
+    CHECK(Find_WindowState(helper.pid) == FIND_ERROR_NO_WINDOW, "it is described as having no window");
     StopHelper(process);
 
     process = StartHelper(L"busy", NULL, &helper);
+    CHECK(Find_WindowState(helper.pid) == FIND_ERROR_BUSY, "an open dialog is noticed before exiting");
     CHECK(Find_RequestExit(&helper, &wait) == FIND_ERROR_BUSY && !wait && IsRunning(process),
           "an app with a dialog open is left alone");
     StopHelper(process);
