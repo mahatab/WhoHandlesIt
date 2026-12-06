@@ -23,7 +23,7 @@ Then it can rename, move or recycle the file the moment it's free.
 
 <br>
 
-https://github.com/user-attachments/assets/91f1b600-30bf-4ed5-b1ab-008163602092
+https://github.com/user-attachments/assets/50f3643b-1180-4d40-a45a-eed91b8d46ab
 
 <sub>The demo: right-click a folder to see the apps using it, close one handle in the full window, then free the rest from the pop-up. About two minutes, with sound · <a href="https://mahatab.github.io/WhoHandlesIt/#demo">also on the website</a> · <a href="docs/media/demo.mp4">download the MP4</a></sub>
 
