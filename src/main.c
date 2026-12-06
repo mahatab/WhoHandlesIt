@@ -16,6 +16,7 @@
 #include "settings.h"
 #include "shell.h"
 #include "ui.h"
+#include "version.h"
 
 #include <windowsx.h>
 #include <commctrl.h>
@@ -1813,6 +1814,8 @@ static void ShowOptions(void)
     Ui_MenuAdd(menu, 0, NULL, 0);
     Ui_MenuAdd(menu, ID_OPT_ACTIVITY, L"Activity and re&port\tCtrl+L", 0);
     Ui_MenuAdd(menu, ID_OPT_KEYS, L"Keyboard &shortcuts", 0);
+    Ui_MenuAdd(menu, 0, NULL, 0);
+    Ui_MenuAdd(menu, ID_OPT_ABOUT, L"&About WhoHandlesIt", 0);
 
     GetWindowRect(GetDlgItem(g_dialog, IDC_MENU), &rect);
     command = Ui_MenuShow(menu, g_dialog, rect.left, rect.bottom + 2);
@@ -3997,6 +4000,14 @@ static INT_PTR CALLBACK DialogProc(HWND dialog, UINT message, WPARAM wParam, LPA
                 return TRUE;
             case ID_OPT_KEYS:
                 ShowShortcuts();
+                return TRUE;
+            case ID_OPT_ABOUT:
+                Ui_About(g_dialog, L"About WhoHandlesIt", IDI_APP,
+                         L"WhoHandlesIt v" VER_WIDE(VER_TEXT) L"\n\n"
+                         L"Copyright \x00A9 2026 " VER_WIDE(VER_PUBLISHER) L"\n"
+                         L"Based on System Informer. MIT License.",
+                         L"mahatab.github.io/WhoHandlesIt",
+                         L"https://mahatab.github.io/WhoHandlesIt/");
                 return TRUE;
             case ID_EXIT_APP:      ExitSelectedApp(FALSE); return TRUE;
             case ID_FORCE_EXIT:    ExitSelectedApp(TRUE);  return TRUE;

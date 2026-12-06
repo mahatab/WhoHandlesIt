@@ -916,11 +916,19 @@ typedef struct Prompt
     const WCHAR *yes; /* NULL: only "no", as the OK button */
     const WCHAR *no;
     BOOL danger;
-    int  footer;      /* where the line above the buttons is */
+    int  footer;      /* where the line above the buttons is; -1 for none */
     WCHAR *input;     /* Ui_Ask: the value, in and out */
     size_t inputLength;
     RECT inputFrame;
+    /* Ui_About */
+    int icon;         /* resource ID; 0 for an ordinary prompt */
+    HICON iconHandle;
+    RECT iconRect;
+    const WCHAR *link, *url;
+    HFONT linkFont;
 } Prompt;
+
+#define IDC_LINK      104
 
 static int MeasureHeight(HWND window, const WCHAR *text, HFONT font, int width)
 {
@@ -945,10 +953,102 @@ static HWND AddControl(HWND dialog, const WCHAR *className, const WCHAR *text, D
     return control;
 }
 
-static void InitPrompt(HWND dialog, Prompt *prompt)
+/* Sizes the dialog for a client area of width x height, centred over its
+ * owner but kept on the screen. */
+static void PlacePrompt(HWND dialog, const Prompt *prompt, int width, int height)
 {
     MONITORINFO monitor = { sizeof(monitor) };
     RECT frame = { 0 }, around;
+    int x, y;
+
+    GetMonitorInfoW(MonitorFromWindow(prompt->owner ? prompt->owner : dialog,
+                                      MONITOR_DEFAULTTONEAREST), &monitor);
+    frame.right = width;
+    frame.bottom = height;
+    AdjustWindowRectExForDpi(&frame, (DWORD)GetWindowLongW(dialog, GWL_STYLE), FALSE,
+                             (DWORD)GetWindowLongW(dialog, GWL_EXSTYLE), GetDpiForWindow(dialog));
+    OffsetRect(&frame, -frame.left, -frame.top);
+
+    around = monitor.rcWork;
+    if (prompt->owner && IsWindowVisible(prompt->owner) && !IsIconic(prompt->owner))
+        GetWindowRect(prompt->owner, &around);
+    x = (around.left + around.right - frame.right) / 2;
+    y = (around.top + around.bottom - frame.bottom) / 2;
+    x = max(monitor.rcWork.left, min(x, monitor.rcWork.right - frame.right));
+    y = max(monitor.rcWork.top, min(y, monitor.rcWork.bottom - frame.bottom));
+    SetWindowPos(dialog, NULL, x, y, frame.right, frame.bottom, SWP_NOZORDER | SWP_NOACTIVATE);
+}
+
+/* The icon on the left, the text beside it, and OK at the top right. */
+static void InitAbout(HWND dialog, Prompt *prompt)
+{
+    int pad = Ui_Scale(dialog, PROMPT_PAD), width = Ui_Scale(dialog, 500);
+    int icon = Ui_Scale(dialog, 48), gap = Ui_Scale(dialog, 16);
+    int button = Ui_Scale(dialog, PROMPT_BUTTON), okWidth, x, y = pad, size, inner;
+    RECT measure = { 0 };
+    LOGFONTW font;
+    HWND ok;
+    HDC dc;
+
+    SetWindowTextW(dialog, prompt->title);
+    Ui_ThemeTitleBar(dialog, Ui.card);
+    prompt->footer = -1;
+
+    ok = AddControl(dialog, L"BUTTON", L"OK", BS_DEFPUSHBUTTON | WS_TABSTOP, IDOK,
+                    UiFont.semibold, 0, 0, 0, 0);
+    Ui_SetVariant(ok, UI_PRIMARY);
+    okWidth = max(Ui_ButtonWidth(ok), Ui_Scale(dialog, 84));
+    MoveWindow(ok, width - pad - okWidth, pad, okWidth, button, FALSE);
+
+    if (SUCCEEDED(LoadIconWithScaleDown(GetModuleHandleW(NULL), MAKEINTRESOURCEW(prompt->icon),
+                                        icon, icon, &prompt->iconHandle)))
+        SetRect(&prompt->iconRect, pad, pad, pad + icon, pad + icon);
+
+    x = pad + icon + gap;
+    inner = width - x - gap - okWidth - pad;
+
+    size = MeasureHeight(dialog, prompt->heading, UiFont.heading, inner);
+    AddControl(dialog, L"STATIC", prompt->heading, SS_NOPREFIX | SS_EDITCONTROL, IDC_HEADING,
+               UiFont.heading, x, y, inner, size);
+    y += size + Ui_Scale(dialog, 6);
+
+    if (prompt->details[0])
+    {
+        size = MeasureHeight(dialog, prompt->details, UiFont.normal, inner);
+        AddControl(dialog, L"STATIC", prompt->details, SS_NOPREFIX | SS_EDITCONTROL, IDC_DETAILS,
+                   UiFont.normal, x, y, inner, size);
+        y += size + Ui_Scale(dialog, 6);
+    }
+
+    if (prompt->link)
+    {
+        GetObjectW(UiFont.normal, sizeof(font), &font);
+        font.lfUnderline = TRUE;
+        prompt->linkFont = CreateFontIndirectW(&font);
+
+        dc = GetDC(dialog);
+        SelectObject(dc, prompt->linkFont ? prompt->linkFont : UiFont.normal);
+        DrawTextW(dc, prompt->link, -1, &measure, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
+        ReleaseDC(dialog, dc);
+
+        /* Only as wide as its text, so that the hand shows only over it. */
+        AddControl(dialog, L"STATIC", prompt->link, SS_NOPREFIX | SS_NOTIFY, IDC_LINK,
+                   prompt->linkFont ? prompt->linkFont : UiFont.normal, x, y,
+                   min(measure.right, inner), measure.bottom);
+        y += measure.bottom;
+    }
+
+    y = max(y, max(pad + icon, pad + button)) + pad;
+    PlacePrompt(dialog, prompt, width, y);
+
+    SetPropW(dialog, PROP_FOCUS, (HANDLE)1);
+    SendMessageW(dialog, DM_SETDEFID, IDOK, 0);
+    SetFocus(ok);
+}
+
+static void InitPrompt(HWND dialog, Prompt *prompt)
+{
+    MONITORINFO monitor = { sizeof(monitor) };
     int pad = Ui_Scale(dialog, PROMPT_PAD), width = Ui_Scale(dialog, PROMPT_WIDTH);
     int inner = width - 2 * pad, height = Ui_Scale(dialog, PROMPT_BUTTON);
     int y = pad, size, limit, x;
@@ -1030,22 +1130,7 @@ static void InitPrompt(HWND dialog, Prompt *prompt)
         MoveWindow(yes, x - Ui_Scale(dialog, 8) - size, y, size, height, FALSE);
     }
     y += height + Ui_Scale(dialog, 16);
-
-    /* Center it over its owner, but keep it on the screen. */
-    frame.right = width;
-    frame.bottom = y;
-    AdjustWindowRectExForDpi(&frame, (DWORD)GetWindowLongW(dialog, GWL_STYLE), FALSE,
-                             (DWORD)GetWindowLongW(dialog, GWL_EXSTYLE), GetDpiForWindow(dialog));
-    OffsetRect(&frame, -frame.left, -frame.top);
-
-    around = monitor.rcWork;
-    if (prompt->owner && IsWindowVisible(prompt->owner) && !IsIconic(prompt->owner))
-        GetWindowRect(prompt->owner, &around);
-    x = (around.left + around.right - frame.right) / 2;
-    y = (around.top + around.bottom - frame.bottom) / 2;
-    x = max(monitor.rcWork.left, min(x, monitor.rcWork.right - frame.right));
-    y = max(monitor.rcWork.top, min(y, monitor.rcWork.bottom - frame.bottom));
-    SetWindowPos(dialog, NULL, x, y, frame.right, frame.bottom, SWP_NOZORDER | SWP_NOACTIVATE);
+    PlacePrompt(dialog, prompt, width, y);
 
     /* Windows hides this after WM_INITDIALOG, so WM_CHANGEUISTATE is no use. */
     SetPropW(dialog, PROP_FOCUS, (HANDLE)1);
@@ -1074,8 +1159,20 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
     case WM_INITDIALOG:
         SetWindowLongPtrW(dialog, DWLP_USER, lParam);
         SetDialogDpiChangeBehavior(dialog, DDC_DISABLE_ALL, DDC_DISABLE_ALL);
-        InitPrompt(dialog, (Prompt *)lParam);
+        if (((Prompt *)lParam)->icon)
+            InitAbout(dialog, (Prompt *)lParam);
+        else
+            InitPrompt(dialog, (Prompt *)lParam);
         return FALSE; /* the focus has been set */
+
+    case WM_SETCURSOR:
+        if (GetDlgCtrlID((HWND)wParam) == IDC_LINK)
+        {
+            SetCursor(LoadCursorW(NULL, IDC_HAND));
+            SetWindowLongPtrW(dialog, DWLP_MSGRESULT, TRUE);
+            return TRUE;
+        }
+        break;
 
     case WM_CTLCOLORDLG:
     case WM_CTLCOLORBTN:
@@ -1086,10 +1183,14 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
                                GetDlgCtrlID((HWND)lParam) == IDC_INPUT ? Ui.input : Ui.card);
 
     case WM_CTLCOLORSTATIC:
-        return Ui_ControlColor((HDC)wParam,
-                               GetDlgCtrlID((HWND)lParam) == IDC_HEADING ? Ui.text
-                                                                         : Ui.textSecondary,
-                               Ui.card);
+        {
+            int id = GetDlgCtrlID((HWND)lParam);
+
+            return Ui_ControlColor((HDC)wParam,
+                                   id == IDC_HEADING ? Ui.text :
+                                   id == IDC_LINK && !Ui.highContrast ? Ui.accent : Ui.textSecondary,
+                                   Ui.card);
+        }
 
     case WM_PAINT:
         {
@@ -1101,7 +1202,12 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
             rect.top = prompt ? prompt->footer : 0;
             rect.bottom = rect.top + 1;
             SetDCBrushColor(dc, Ui.border);
-            FillRect(dc, &rect, GetStockObject(DC_BRUSH));
+            if (rect.top >= 0)
+                FillRect(dc, &rect, GetStockObject(DC_BRUSH));
+            if (prompt && prompt->iconHandle)
+                DrawIconEx(dc, prompt->iconRect.left, prompt->iconRect.top, prompt->iconHandle,
+                           prompt->iconRect.right - prompt->iconRect.left,
+                           prompt->iconRect.bottom - prompt->iconRect.top, 0, NULL, DI_NORMAL);
             if (prompt && prompt->input)
                 Ui_RoundRect(dc, &prompt->inputFrame, Ui_Scale(dialog, UI_RADIUS_MEDIUM), Ui.input,
                              GetFocus() == GetDlgItem(dialog, IDC_INPUT) ? Ui.accent : Ui.border);
@@ -1120,6 +1226,10 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
 
     case WM_DESTROY:
         RemovePropW(dialog, PROP_FOCUS);
+        if (prompt && prompt->iconHandle)
+            DestroyIcon(prompt->iconHandle);
+        if (prompt && prompt->linkFont)
+            DeleteObject(prompt->linkFont);
         break;
 
     case WM_COMMAND:
@@ -1131,6 +1241,10 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
             if (prompt->input)
                 GetDlgItemTextW(dialog, IDC_INPUT, prompt->input, (int)prompt->inputLength);
             EndDialog(dialog, IDYES);
+            return TRUE;
+        case IDC_LINK:
+            if (HIWORD(wParam) == STN_CLICKED && prompt->url)
+                ShellExecuteW(dialog, L"open", prompt->url, NULL, NULL, SW_SHOWNORMAL);
             return TRUE;
         case IDC_INPUT:
             if (HIWORD(wParam) == EN_SETFOCUS || HIWORD(wParam) == EN_KILLFOCUS)
@@ -1222,6 +1336,21 @@ BOOL Ui_Confirm(HWND owner, const WCHAR *title, const WCHAR *text,
 
     /* If it cannot be shown, nothing was agreed to. */
     return RunPrompt(&prompt, text) == IDYES;
+}
+
+void Ui_About(HWND owner, const WCHAR *title, int icon, const WCHAR *text,
+              const WCHAR *link, const WCHAR *url)
+{
+    Prompt prompt = { 0 };
+
+    prompt.owner = owner;
+    prompt.title = title;
+    prompt.no = L"OK";
+    prompt.icon = icon;
+    prompt.link = link;
+    prompt.url = url;
+    if (RunPrompt(&prompt, text) == -1)
+        MessageBoxW(owner, text, title, MB_OK);
 }
 
 BOOL Ui_Ask(HWND owner, const WCHAR *title, const WCHAR *text, const WCHAR *yes,

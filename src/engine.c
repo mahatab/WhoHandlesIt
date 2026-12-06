@@ -395,7 +395,8 @@ void Find_FreeTypes(WCHAR **types, size_t count)
 /* given, so these queries run on a thread that can be thrown away.          */
 /*                                                                           */
 /* That thread must only make system calls. TerminateThread while it held    */
-/* the heap or loader lock would deadlock the whole process.                 */
+/* the heap or loader lock would deadlock the whole process, so it is never  */
+/* terminated before it has finished starting.                               */
 /* ------------------------------------------------------------------------ */
 
 typedef enum QueryOp
@@ -484,6 +485,9 @@ static DWORD WINAPI QueryThread(void *parameter)
 {
     QueryWorker *w = parameter;
 
+    /* Started: Windows has run the thread's start-up, which holds the loader lock. */
+    SetEvent(w->doneEvent);
+
     for (;;)
     {
         WaitForSingleObject(w->startEvent, INFINITE);
@@ -563,6 +567,20 @@ static QueryOutcome RunQuery(QueryWorker **slot, QueryOp op, HANDLE target)
                                  STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
         if (!w->thread)
             return QUERY_TIMED_OUT;
+
+        /* Never terminate it before it has started: until then it may hold the
+         * loader lock, and every thread that starts or exits later would hang.
+         * On a busy machine start-up can take longer than QUERY_TIMEOUT_MS. */
+        {
+            HANDLE started[2] = { w->doneEvent, w->thread };
+
+            if (WaitForMultipleObjects(2, started, FALSE, INFINITE) != WAIT_OBJECT_0)
+            {
+                CloseHandle(w->thread);
+                w->thread = NULL;
+                return QUERY_TIMED_OUT;
+            }
+        }
     }
 
     w->op = op;

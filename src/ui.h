@@ -120,6 +120,11 @@ void Ui_Show(HWND owner, const WCHAR *title, const WCHAR *text);
 BOOL Ui_Confirm(HWND owner, const WCHAR *title, const WCHAR *text,
                 const WCHAR *yes, const WCHAR *no, BOOL danger);
 
+/* An About box: the icon resource, the text as for Ui_Show, and a link that
+ * opens url. */
+void Ui_About(HWND owner, const WCHAR *title, int icon, const WCHAR *text,
+              const WCHAR *link, const WCHAR *url);
+
 /* Asks for a line of text, which starts as value. FALSE if cancelled. */
 BOOL Ui_Ask(HWND owner, const WCHAR *title, const WCHAR *text, const WCHAR *yes,
             WCHAR *value, size_t length);

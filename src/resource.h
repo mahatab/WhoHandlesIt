@@ -35,6 +35,7 @@
 #define ID_OPT_MENU         2107
 #define ID_OPT_ACTIVITY     2108
 #define ID_OPT_KEYS         2109
+#define ID_OPT_ABOUT        2110
 
 /* Notification area */
 #define ID_TRAY_OPEN        2201

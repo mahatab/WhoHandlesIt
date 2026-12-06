@@ -10,7 +10,17 @@
   WinHandlesPopup are not carried over: uninstall WinHandlesPopup 2.0 from
   Installed apps before installing.
 
+### New
+
+- **About WhoHandlesIt**, under Options: the version, copyright and a link to
+  the website.
+
 ### Fixed
+
+- A search could freeze for good on a busy PC. When a handle's name took too
+  long to read, the helper thread reading it could be stopped while it was
+  still starting, which left a lock in Windows held forever. It is now only
+  stopped once it has started.
 
 - The pop-up could crash after you confirmed **Close handles**, **Exit** or
   **Force close** if its background re-check finished while the confirmation
