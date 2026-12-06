@@ -1819,45 +1819,20 @@ static void AddResult(FindSearch *s, const FindResult *values, const ProcessInfo
 /* ------------------------------------------------------------------------ */
 
 /* Gets the native name of a handle in this process. *name is set to a heap
- * string, which is empty if the object has no name. */
-static QueryOutcome QueryName(QueryWorker **worker, HANDLE handle, BOOL isFile, WCHAR **name)
+ * string, which is empty if the object has no name.
+ *
+ * Every name is asked for on the worker, not only a file's: other objects
+ * can block too (seen in a full search, a non-file handle that never
+ * answered), and a search must always finish. */
+static QueryOutcome QueryName(QueryWorker **worker, HANDLE handle, WCHAR **name)
 {
+    QueryOutcome outcome = RunQuery(worker, OP_NAME, handle);
+
     *name = NULL;
-
-    if (isFile)
-    {
-        QueryOutcome outcome = RunQuery(worker, OP_NAME, handle);
-
-        if (outcome != QUERY_DONE)
-            return outcome;
-        if (NT_SUCCESS((*worker)->status))
-            *name = DupUnicodeString(&(*worker)->u.name);
-    }
-    else
-    {
-        /* Only file objects can block, so query everything else directly. */
-        ULONG size = 1024, needed = 0;
-        int attempt;
-
-        for (attempt = 0; attempt < 4; attempt++)
-        {
-            UNICODE_STRING *buffer = malloc(size);
-            NTSTATUS status;
-
-            if (!buffer)
-                break;
-
-            status = NtQueryObject(handle, (OBJECT_INFORMATION_CLASS)CLASS_ObjectNameInformation,
-                                   buffer, size, &needed);
-            if (NT_SUCCESS(status))
-                *name = DupUnicodeString(buffer);
-            free(buffer);
-
-            if (NT_SUCCESS(status) || needed <= size)
-                break;
-            size = needed;
-        }
-    }
+    if (outcome != QUERY_DONE)
+        return outcome;
+    if (NT_SUCCESS((*worker)->status))
+        *name = DupUnicodeString(&(*worker)->u.name);
 
     if (!*name)
         *name = DupString(L"");
@@ -1894,7 +1869,7 @@ static void SearchHandle(FindSearch *s, QueryWorker **worker, const HANDLE_ENTRY
         return;
 
     isFile = wcscmp(type, L"File") == 0;
-    outcome = QueryName(worker, handle, isFile, &native);
+    outcome = QueryName(worker, handle, &native);
     found = outcome == QUERY_DONE && native;
 
     if (found && isFile && SkipPathPrefix(native, L"\\Device\\Afd"))
@@ -2448,7 +2423,7 @@ static DWORD VerifyHandle(const FindResult *r, HANDLE handle)
     }
 
     type = DupUnicodeString(&info.type.TypeName);
-    outcome = QueryName(&worker, handle, wcscmp(r->typeName, L"File") == 0, &name);
+    outcome = QueryName(&worker, handle, &name);
 
     /* A name that timed out during the search was recorded as empty. */
     if (type && wcscmp(type, r->typeName) == 0 &&

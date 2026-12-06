@@ -17,10 +17,13 @@
 
 ### Fixed
 
-- A search could freeze for good on a busy PC. When a handle's name took too
-  long to read, the helper thread reading it could be stopped while it was
-  still starting, which left a lock in Windows held forever. It is now only
-  stopped once it has started.
+- A search could freeze for good, in two ways:
+  - On a busy PC, when a handle's name took too long to read, the helper
+    thread reading it could be stopped while it was still starting, which
+    left a lock in Windows held forever. It is now only stopped once it has
+    started.
+  - Names of objects other than files were read with no time limit, and one
+    could block forever. Every name now gets the same 1-second limit.
 
 - The pop-up could crash after you confirmed **Close handles**, **Exit** or
   **Force close** if its background re-check finished while the confirmation
