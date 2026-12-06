@@ -347,6 +347,6 @@ at `0xffffffff80000000`, to tell the drivers apart.
 ## License
 
 MIT. Copyright (c) 2026 Mahatab Ur Rashid. Based on
-[System Informer](https://github.com/mahatab/systeminformer), copyright (c) 2022
+[System Informer](https://github.com/winsiderss/systeminformer), copyright (c) 2022
 Winsider Seminars & Solutions, Inc. See [LICENSE.txt](LICENSE.txt).
 See [CHANGELOG.md](CHANGELOG.md) for what's new.
