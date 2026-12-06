@@ -957,7 +957,7 @@ static void DrawHeader(HDC dc, RECT client)
         wcscpy_s(title, ARRAYSIZE(title), g.uninstall ? L"Uninstall WhoHandlesIt" : L"WhoHandlesIt");
         break;
     }
-    Ui_Text(dc, title, text, UiFont.title, Ui.text, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
+    Ui_BrandText(dc, title, text, UiFont.title, Ui.text, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS);
 
     /* A version pill after the title, on the first screen */
     if (g.state == ST_READY && !g.uninstall)

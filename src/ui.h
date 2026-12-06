@@ -81,6 +81,9 @@ void Ui_RoundRect(HDC dc, const RECT *rect, int radius, COLORREF fill, COLORREF 
 void Ui_Line(HDC dc, int x1, int y1, int x2, int y2, int width, COLORREF color);
 void Ui_Circle(HDC dc, int x, int y, int size, int width, COLORREF color);
 void Ui_Text(HDC dc, const WCHAR *text, RECT rect, HFONT font, COLORREF color, UINT format);
+/* Like Ui_Text for one left-aligned line, with the "It" of WhoHandlesIt in the
+ * accent color, as the brand is shown everywhere else. */
+void Ui_BrandText(HDC dc, const WCHAR *text, RECT rect, HFONT font, COLORREF color, UINT format);
 
 /* For the WM_CTLCOLOR messages. */
 INT_PTR Ui_ControlColor(HDC dc, COLORREF text, COLORREF background);

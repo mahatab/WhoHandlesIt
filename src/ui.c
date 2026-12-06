@@ -359,6 +359,41 @@ void Ui_Text(HDC dc, const WCHAR *text, RECT rect, HFONT font, COLORREF color, U
     SelectObject(dc, old);
 }
 
+void Ui_BrandText(HDC dc, const WCHAR *text, RECT rect, HFONT font, COLORREF color, UINT format)
+{
+    static const WCHAR brand[] = L"WhoHandlesIt";
+    const WCHAR *found = wcsstr(text, brand);
+    int start, it, length = (int)wcslen(text);
+    HGDIOBJ old;
+    SIZE size;
+
+    /* High contrast keeps the user's colors, and this only lays out one
+     * left-aligned line. */
+    if (!found || Ui.highContrast || (format & (DT_CENTER | DT_RIGHT | DT_WORDBREAK)))
+    {
+        Ui_Text(dc, text, rect, font, color, format);
+        return;
+    }
+    start = (int)(found - text);
+    it = start + (int)ARRAYSIZE(brand) - 3; /* where "It" begins */
+    format = (format & ~DT_END_ELLIPSIS) | DT_SINGLELINE;
+
+    old = SelectObject(dc, font);
+    SetBkMode(dc, TRANSPARENT);
+    SetTextColor(dc, color);
+    DrawTextW(dc, text, it, &rect, format);
+    GetTextExtentPoint32W(dc, text, it, &size);
+    rect.left += size.cx;
+    SetTextColor(dc, Ui.accent);
+    DrawTextW(dc, text + it, 2, &rect, format);
+    GetTextExtentPoint32W(dc, text + it, 2, &size);
+    rect.left += size.cx;
+    SetTextColor(dc, color);
+    if (it + 2 < length)
+        DrawTextW(dc, text + it + 2, -1, &rect, format | DT_END_ELLIPSIS);
+    SelectObject(dc, old);
+}
+
 INT_PTR Ui_ControlColor(HDC dc, COLORREF text, COLORREF background)
 {
     SetTextColor(dc, text);
@@ -1007,8 +1042,10 @@ static void InitAbout(HWND dialog, Prompt *prompt)
     x = pad + icon + gap;
     inner = width - x - gap - okWidth - pad;
 
+    /* Drawn by the dialog (WM_DRAWITEM), for the brand's colors; the text
+     * stays on the control for screen readers. */
     size = MeasureHeight(dialog, prompt->heading, UiFont.heading, inner);
-    AddControl(dialog, L"STATIC", prompt->heading, SS_NOPREFIX | SS_EDITCONTROL, IDC_HEADING,
+    AddControl(dialog, L"STATIC", prompt->heading, SS_OWNERDRAW, IDC_HEADING,
                UiFont.heading, x, y, inner, size);
     y += size + Ui_Scale(dialog, 6);
 
@@ -1191,6 +1228,22 @@ static INT_PTR CALLBACK PromptProc(HWND dialog, UINT message, WPARAM wParam, LPA
                                    id == IDC_LINK && !Ui.highContrast ? Ui.accent : Ui.textSecondary,
                                    Ui.card);
         }
+
+    case WM_DRAWITEM:
+        {
+            const DRAWITEMSTRUCT *item = (const DRAWITEMSTRUCT *)lParam;
+
+            if (item->CtlType == ODT_STATIC && item->CtlID == IDC_HEADING && prompt)
+            {
+                SetDCBrushColor(item->hDC, Ui.card);
+                FillRect(item->hDC, &item->rcItem, GetStockObject(DC_BRUSH));
+                Ui_BrandText(item->hDC, prompt->heading, item->rcItem, UiFont.heading, Ui.text,
+                             DT_SINGLELINE | DT_TOP | DT_NOPREFIX | DT_END_ELLIPSIS);
+                SetWindowLongPtrW(dialog, DWLP_MSGRESULT, TRUE);
+                return TRUE;
+            }
+        }
+        break;
 
     case WM_PAINT:
         {

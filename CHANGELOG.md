@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1 — 2026-12-05
+
+### Changed
+
+- **The brand, everywhere.** The "It" in WhoHandlesIt is in the accent color
+  in the Setup window and the About box, as on the website and in the video.
+
 ## 2.1.0 — 2026-12-05
 
 ### Changed

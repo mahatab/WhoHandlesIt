@@ -8,7 +8,10 @@
 <meta name="theme-color" content="#0c0a09">
 <meta property="og:title" content="WhoHandlesIt — What's using this?">
 <meta property="og:description" content="Find out what's using a file in Windows, and free it. Signed, tiny, no admin needed.">
-<meta property="og:image" content="https://mahatab.github.io/WhoHandlesIt/images/popup-in-use-dark.png">
+<meta property="og:image" content="https://mahatab.github.io/WhoHandlesIt/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -72,7 +75,7 @@
           background: radial-gradient(80% 50% at 50% -10%, rgba(217, 119, 87, .12) 0%, transparent 60%); }
   .hero .intro { position: relative; max-width: 1080px; margin: 0 auto; text-align: center; }
   h1 { font-size: 60px; font-weight: 700; line-height: 1.1; letter-spacing: -.03em; color: var(--text-hero); }
-  h1 .accent { color: var(--accent); }
+  h1 .accent, h2 .accent { color: var(--accent); }
   .lead { margin: 20px auto 0; max-width: 672px; font-size: 16px; line-height: 1.7; color: var(--text-muted); }
   .hero .ctas { margin-top: 28px; }
   .hero .meta { margin-top: 16px; }
@@ -195,7 +198,7 @@
     <h1>Find what process is using your file.<br> <span class="accent">Then free it.</span></h1>
     <p class="lead">Right-click any file or folder and choose <strong>What's using this?</strong> See which apps have it open, free it without losing work, and let WhoHandlesIt rename, move or recycle it the moment it's free.</p>
     <div class="ctas">
-      <a class="btn primary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.0-Setup.exe">
+      <a class="btn primary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.1-Setup.exe">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M0 0h11.377v11.372H0zm12.623 0H24v11.372H12.623zM0 12.623h11.377V24H0zm12.623 0H24V24H12.623"/></svg>
         Download for Windows
       </a>
@@ -291,12 +294,12 @@
         <div class="body">
           <p>Setup installs to <span class="mono">%LOCALAPPDATA%\Programs</span> for your account only, so there's no UAC prompt. Updates keep your choices; the uninstaller removes everything it added.</p>
           <table class="files">
-            <tr><td><a href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.0-Setup.exe">Setup.exe</a></td><td>Right-click entry, Start menu shortcut, Installed apps entry.</td></tr>
-            <tr><td><a href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.0-Portable.exe">Portable.exe</a></td><td>The app alone. Add the right-click entry from Options.</td></tr>
+            <tr><td><a href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.1-Setup.exe">Setup.exe</a></td><td>Right-click entry, Start menu shortcut, Installed apps entry.</td></tr>
+            <tr><td><a href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.1-Portable.exe">Portable.exe</a></td><td>The app alone. Add the right-click entry from Options.</td></tr>
             <tr><td><a href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/SHA256SUMS.txt">SHA256SUMS</a></td><td>Checksums for both.</td></tr>
           </table>
           <p>Signed by <strong>Mahatab Ur Rashid</strong> (Azure Artifact Signing), with a Microsoft timestamp.</p>
-          <pre><code>Get-AuthenticodeSignature .\WhoHandlesIt-2.1.0-Setup.exe</code></pre>
+          <pre><code>Get-AuthenticodeSignature .\WhoHandlesIt-2.1.1-Setup.exe</code></pre>
           <p><strong>For IT:</strong> <span class="mono">/S</span> installs silently, <span class="mono">/dir &lt;folder&gt;</span> installs elsewhere, <span class="mono">Uninstall.exe /uninstall /S</span> removes it.</p>
         </div>
       </div>
@@ -354,14 +357,14 @@
   <div class="glow"></div>
   <div class="inner reveal">
     <img src="images/icon.png" alt="">
-    <h2>Try WhoHandlesIt</h2>
+    <h2>Try WhoHandles<span class="accent">It</span></h2>
     <p>Free and open source. Based on System Informer's Find Handles or DLLs. No account, no driver, no telemetry.</p>
     <div class="ctas">
-      <a class="btn primary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.0-Setup.exe">
+      <a class="btn primary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.1-Setup.exe">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M0 0h11.377v11.372H0zm12.623 0H24v11.372H12.623zM0 12.623h11.377V24H0zm12.623 0H24V24H12.623"/></svg>
         Download for Windows
       </a>
-      <a class="btn secondary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.0-Portable.exe">Portable version</a>
+      <a class="btn secondary" href="https://github.com/mahatab/WhoHandlesIt/releases/latest/download/WhoHandlesIt-2.1.1-Portable.exe">Portable version</a>
     </div>
     <div class="meta">
       <a href="https://github.com/mahatab/WhoHandlesIt">View source on GitHub</a><span class="sep"></span>

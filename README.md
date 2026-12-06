@@ -2,7 +2,12 @@
 
 <img src="docs/images/icon.png" width="80" alt="">
 
-# WhoHandlesIt
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
+    <img src="docs/images/wordmark-light.svg" width="280" height="48" alt="WhoHandlesIt">
+  </picture>
+</h1>
 
 **Find out what's using a file, and free it.**
 
@@ -71,7 +76,7 @@ runtime and no admin rights.
 
 ## Install
 
-1. Download **`WhoHandlesIt-2.1.0-Setup.exe`** from the
+1. Download **`WhoHandlesIt-2.1.1-Setup.exe`** from the
    [latest release](https://github.com/mahatab/WhoHandlesIt/releases/latest).
 2. Run it and choose **Install**. It installs for you only, in
    `%LOCALAPPDATA%\Programs\WhoHandlesIt`, so Windows doesn't ask for admin rights.
@@ -88,11 +93,11 @@ Both the installer and the app are signed by **Mahatab Ur Rashid**, through Azur
 Artifact Signing, with a Microsoft timestamp. To check a download:
 
 ```powershell
-Get-AuthenticodeSignature .\WhoHandlesIt-2.1.0-Setup.exe | Format-List Status, SignerCertificate
-Get-FileHash .\WhoHandlesIt-2.1.0-Setup.exe -Algorithm SHA256   # compare with SHA256SUMS.txt
+Get-AuthenticodeSignature .\WhoHandlesIt-2.1.1-Setup.exe | Format-List Status, SignerCertificate
+Get-FileHash .\WhoHandlesIt-2.1.1-Setup.exe -Algorithm SHA256   # compare with SHA256SUMS.txt
 ```
 
-**Portable:** `WhoHandlesIt-2.1.0-Portable.exe` is the app on its own. Run it
+**Portable:** `WhoHandlesIt-2.1.1-Portable.exe` is the app on its own. Run it
 from anywhere, and add the right-click entry from **Options**.
 
 **Updating:** run the new installer. It finds the copy you have, keeps your choices
@@ -102,7 +107,7 @@ and closes the app first if it's running.
 It removes the app, its right-click entry and shortcuts, and, unless you keep them,
 its settings. Files you renamed, moved or recycled with it stay as they are.
 
-**For IT:** `WhoHandlesIt-2.1.0-Setup.exe /S` installs silently with the defaults,
+**For IT:** `WhoHandlesIt-2.1.1-Setup.exe /S` installs silently with the defaults,
 and `/dir <folder>` installs somewhere else. `Uninstall.exe /uninstall /S` removes
 it silently. Setup exits with 0 on success, or a Windows error code.
 
