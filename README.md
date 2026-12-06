@@ -5,7 +5,7 @@
 <h1>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/wordmark-dark.svg">
-    <img src="docs/images/wordmark-light.svg" width="280" height="48" alt="WhoHandlesIt">
+    <img src="docs/images/wordmark-light.svg" width="216" height="48" alt="WhoHandlesIt">
   </picture>
 </h1>
 
