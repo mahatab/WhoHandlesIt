@@ -12,9 +12,10 @@
  * Uninstall.exe. To remove the folder it runs from, the uninstaller first
  * copies itself to the temporary folder, and runs from there.
  *
- * Only these are created, and removed: the app's folder and the two files in
- * it, the right-click entries, the Start menu and desktop shortcuts, and the
- * entry in Settings > Apps > Installed apps. The app's own settings are
+ * Only these are created, and removed: the app's folder and the three files in
+ * it (the app, Uninstall.exe and LICENSE.txt), the right-click entries, the
+ * Start menu and desktop shortcuts, and the entry in Settings > Apps >
+ * Installed apps. The app's own settings are
  * removed only if asked.
  */
 #ifndef WIN32_LEAN_AND_MEAN
@@ -41,6 +42,7 @@
 #define PRODUCT        L"WhoHandlesIt"
 #define APP_EXE        L"WhoHandlesIt.exe"
 #define UNINSTALL_EXE  L"Uninstall.exe"
+#define LICENSE_TXT    L"LICENSE.txt"
 #define SHORTCUT_NAME  L"WhoHandlesIt.lnk"
 #define UNINSTALL_KEY  L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\WhoHandlesIt"
 #define SETTINGS_KEY   L"Software\\WhoHandlesIt"
@@ -459,6 +461,19 @@ static DWORD Install(void)
         Fail(L"The uninstaller couldn't be copied.", error);
         return error;
     }
+    {
+        HRSRC text = FindResourceW(NULL, MAKEINTRESOURCEW(IDR_LICENSE), RT_RCDATA);
+        HGLOBAL textLoaded = text ? LoadResource(NULL, text) : NULL;
+        const void *textData = textLoaded ? LockResource(textLoaded) : NULL;
+        WCHAR license[MAX_PATH];
+
+        Join(license, ARRAYSIZE(license), g.dir, LICENSE_TXT);
+        if (textData && (error = ReplaceFile2(license, textData, SizeofResource(NULL, text), NULL)) != ERROR_SUCCESS)
+        {
+            Fail(L"The license couldn't be copied.", error);
+            return error;
+        }
+    }
 
     Report(2);
     if (g.menu)
@@ -543,7 +558,8 @@ static DWORD Uninstall(void)
 
     Report(3);
     {
-        static const WCHAR *files[] = { APP_EXE, UNINSTALL_EXE, APP_EXE L".new", UNINSTALL_EXE L".new" };
+        static const WCHAR *files[] = { APP_EXE, UNINSTALL_EXE, LICENSE_TXT, APP_EXE L".new",
+                                        UNINSTALL_EXE L".new", LICENSE_TXT L".new" };
 
         for (int i = 0; i < (int)ARRAYSIZE(files); i++)
         {

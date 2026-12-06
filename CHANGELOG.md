@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.0 — Unreleased
+## 2.1.0 — 2026-12-05
 
 ### Changed
 
@@ -14,6 +14,9 @@
 
 - **About WhoHandlesIt**, under Options: the version, copyright and a link to
   the website.
+- **The license comes with the app.** Setup installs `LICENSE.txt`, with
+  System Informer's copyright notice, next to the app, and both exes carry it
+  inside.
 
 ### Fixed
 

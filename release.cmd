@@ -3,6 +3,8 @@ rem Builds a signed release in dist\:
 rem   WhoHandlesIt-<version>-Setup.exe   the installer, with the signed app inside
 rem   WhoHandlesIt-<version>-Portable.exe the app on its own
 rem   SHA256SUMS.txt
+rem   LICENSE.txt                          upload it with the release
+rem Both exes also carry LICENSE.txt inside, and setup installs it.
 rem
 rem Signing uses Azure Artifact Signing (see signing\metadata.json), through
 rem signtool from the Windows SDK and Microsoft's signing client:
@@ -42,6 +44,7 @@ if defined SIGN (
 if not exist dist mkdir dist
 copy /y bin\WhoHandlesIt-Setup.exe "dist\WhoHandlesIt-%VER%-Setup.exe" >nul || exit /b 1
 copy /y bin\WhoHandlesIt.exe "dist\WhoHandlesIt-%VER%-Portable.exe" >nul || exit /b 1
+copy /y LICENSE.txt dist\LICENSE.txt >nul || exit /b 1
 powershell -NoProfile -Command "Get-ChildItem dist\WhoHandlesIt-%VER%-*.exe | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content dist\SHA256SUMS.txt -Encoding ascii" || exit /b 1
 type dist\SHA256SUMS.txt
 echo Release %VER% is in dist\

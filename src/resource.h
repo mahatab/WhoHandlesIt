@@ -4,6 +4,7 @@
 #define IDI_APP             1 /* the lowest, so that Windows uses it for the file */
 #define IDD_FIND            100
 #define IDR_PAYLOAD         200 /* setup only: the app it installs */
+#define IDR_LICENSE         201 /* LICENSE.txt, with System Informer's notice */
 
 #define IDC_TEXT            1002
 #define IDC_ELEVATE         1004

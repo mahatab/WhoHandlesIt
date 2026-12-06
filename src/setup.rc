@@ -10,6 +10,9 @@ IDI_APP ICON "app.ico"
  * signing it when a release is built. */
 IDR_PAYLOAD RCDATA "..\\obj\\payload\\WhoHandlesIt.exe"
 
+/* The MIT License and its copyright notices, installed next to the app. */
+IDR_LICENSE RCDATA "..\\LICENSE.txt"
+
 VS_VERSION_INFO VERSIONINFO
 FILEVERSION     VER_MAJOR,VER_MINOR,VER_PATCH,0
 PRODUCTVERSION  VER_MAJOR,VER_MINOR,VER_PATCH,0
